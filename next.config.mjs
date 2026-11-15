@@ -11,7 +11,6 @@ const config = {
         '172.16.*.*',
       ]
     : [],
-  serverExternalPackages: ['@takumi-rs/image-response'],
   // output: 'export', // 静态导出模式
   reactStrictMode: true,
   images: {
