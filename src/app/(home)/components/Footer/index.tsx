@@ -6,54 +6,50 @@ export default function Footer() {
   const logoLight = '/images/logo/arcadia-light-sub.png'
 
   return (
-    <footer className="relative py-12 sm:py-16 bg-white dark:bg-neutral-950 overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-neutral-700/70 to-transparent"
-      />
+    <footer className="relative overflow-hidden bg-[radial-gradient(60%_55%_at_50%_46%,rgba(37,99,235,0.08),transparent_72%)] py-12 sm:py-16">
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 lg:gap-16 mb-12">
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 mb-4 sm:mb-6">学习</span>
+            <span className="text-sm font-semibold text-neutral-100 mb-4 sm:mb-6">学习</span>
             <ul className="space-y-3">
               <li>
-                <Link className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="/docs">Arcadia 介绍</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="/docs">Arcadia 介绍</Link>
               </li>
               <li>
-                <Link className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="/docs/quick-start">安装流程</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="/docs/quick-start">安装流程</Link>
               </li>
             </ul>
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 mb-4 sm:mb-6">社区</span>
+            <span className="text-sm font-semibold text-neutral-100 mb-4 sm:mb-6">社区</span>
             <ul className="space-y-3">
               <li>
-                <Link className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="http://issue.arcadia.cool/?lang=zh-CN">Issue</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="http://issue.arcadia.cool/?lang=zh-CN">Issue</Link>
               </li>
               <li>
-                <Link className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://t.me/ArcadiaPanelGroup">官方群组</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="https://t.me/ArcadiaPanelGroup">官方群组</Link>
               </li>
             </ul>
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 mb-4 sm:mb-6">链接</span>
+            <span className="text-sm font-semibold text-neutral-100 mb-4 sm:mb-6">链接</span>
             <ul className="space-y-3">
               <li>
-                <Link className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href={gitConfig.url}>GitHub</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href={gitConfig.url}>GitHub</Link>
               </li>
               <li>
-                <Link className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://t.me/ArcadiaPanel">官方频道</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="https://t.me/ArcadiaPanel">官方频道</Link>
               </li>
             </ul>
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 mb-4 sm:mb-6">资源</span>
+            <span className="text-sm font-semibold text-neutral-100 mb-4 sm:mb-6">资源</span>
             <ul className="space-y-3">
               <li>
-                <Link className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="/docs/api">API 文档</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="/docs/api">API 文档</Link>
               </li>
               <li>
-                <Link className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="/docs/openapi">OpenAPI 文档</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="/docs/openapi">OpenAPI 文档</Link>
               </li>
             </ul>
           </div>
@@ -63,7 +59,7 @@ export default function Footer() {
             <img className="h-8 md:h-10 block dark:hidden select-none" alt="Arcadia Logo" draggable={false} src={logoLight} />
             <img className="h-8 md:h-10 hidden dark:block select-none" alt="Arcadia Logo" draggable={false} src={logoDark} />
           </div>
-          <div className="text-sm text-neutral-500 dark:text-neutral-500">
+          <div className="text-sm text-neutral-500">
             Copyright ©
             {' '}
             {new Date().getFullYear()}

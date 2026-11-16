@@ -3,48 +3,22 @@ title: 运行环境
 description: 运行代码文件所需的环境配置
 icon: Box
 ---
-import { Icon, NodejsIcon, DenoIcon, BunIcon, TSXIcon, TSNodeIcon } from '@/components/Icon';
+import { Icon, NodejsIcon, DenoIcon, BunIcon, TSXIcon, TSNodeIcon, PerlIcon } from '@/components/Icon';
 
 本部分文档用于指导安装代码文件的所需运行环境，具体分为语言环境和依赖（包）环境，如果你对相关术语或技术不太熟悉那么请认真阅读以下内容
 
 ## 安装语言环境
 
 <Tabs defaultValue="js" updateAnchor>
-  <TabsList>
-    <TabsTrigger value="js">
-      <Icon>skill-icons:javascript</Icon>
-      JavaScript / 
-      <Icon>skill-icons:typescript</Icon>
-      TypeScript
-    </TabsTrigger>
-    <TabsTrigger value="python">
-      <Icon>logos:python</Icon>
-      Python
-    </TabsTrigger>
-    <TabsTrigger value="go">
-      <Icon width="30px">logos:go</Icon>
-      Go
-    </TabsTrigger>
-    <TabsTrigger value="lua">
-      <Icon size={18} style={{ verticalAlign: '-0.2em' }}>logos:lua</Icon>
-      Lua
-    </TabsTrigger>
-    <TabsTrigger value="ruby">
-      <Icon size={14} style={{ verticalAlign: '-0.2em' }}>logos:ruby</Icon>
-      Ruby
-    </TabsTrigger>
-    <TabsTrigger value="rust">
-      <Icon size={18} style={{ verticalAlign: '-0.2em' }}>vscode-icons:file-type-rust</Icon>
-      Rust
-    </TabsTrigger>
-    <TabsTrigger value="perl">
-      <Icon>vscode-icons:file-type-perl</Icon>
-      Perl
-    </TabsTrigger>
-    <TabsTrigger value="c">
-      <Icon>skill-icons:c</Icon>
-      C
-    </TabsTrigger>
+  <TabsList className="[&_span]:flex [&_span>svg]:w-auto! [&_span>svg]:max-w-none!">
+    <TabsTrigger value="js"><Icon>skill-icons:javascript</Icon> JavaScript / <Icon>skill-icons:typescript</Icon> TypeScript</TabsTrigger>
+    <TabsTrigger value="python"><Icon>logos:python</Icon> Python</TabsTrigger>
+    <TabsTrigger value="go"><Icon>logos:go</Icon> Go</TabsTrigger>
+    <TabsTrigger value="lua"><Icon>logos:lua</Icon> Lua</TabsTrigger>
+    <TabsTrigger value="ruby"><Icon>logos:ruby</Icon> Ruby</TabsTrigger>
+    <TabsTrigger value="rust"><Icon>vscode-icons:file-type-rust</Icon> Rust</TabsTrigger>
+    <TabsTrigger value="perl"><PerlIcon /> Perl</TabsTrigger>
+    <TabsTrigger value="c"><Icon>skill-icons:c</Icon> C</TabsTrigger>
   </TabsList>
 
   <TabsContent id="javascript" value="js">
@@ -301,41 +275,15 @@ import { Icon, NodejsIcon, DenoIcon, BunIcon, TSXIcon, TSNodeIcon } from '@/comp
 </Callout>
 
 <Tabs defaultValue="js-dep" updateAnchor>
-  <TabsList>
-    <TabsTrigger value="js-dep">
-      <Icon>skill-icons:javascript</Icon>
-      JavaScript / 
-      <Icon>skill-icons:typescript</Icon>
-      TypeScript
-    </TabsTrigger>
-    <TabsTrigger value="python-dep">
-      <Icon>logos:python</Icon>
-      Python
-    </TabsTrigger>
-    <TabsTrigger value="go-dep">
-      <Icon width="30px">logos:go</Icon>
-      Go
-    </TabsTrigger>
-    <TabsTrigger value="lua-dep">
-      <Icon size={18} style={{ verticalAlign: '-0.2em' }}>logos:lua</Icon>
-      Lua
-    </TabsTrigger>
-    <TabsTrigger value="ruby-dep">
-      <Icon size={14} style={{ verticalAlign: '-0.2em' }}>logos:ruby</Icon>
-      Ruby
-    </TabsTrigger>
-    <TabsTrigger value="rust-dep">
-      <Icon size={18} style={{ verticalAlign: '-0.2em' }}>vscode-icons:file-type-rust</Icon>
-      Rust
-    </TabsTrigger>
-    <TabsTrigger value="perl-dep">
-      <Icon>vscode-icons:file-type-perl</Icon>
-      Perl
-    </TabsTrigger>
-    <TabsTrigger value="linux-dep">
-      <Icon>simple-icons:linux</Icon>
-      Linux
-    </TabsTrigger>
+  <TabsList className="[&_span]:flex [&_span>svg]:w-auto! [&_span>svg]:max-w-none!">
+    <TabsTrigger value="js-dep"><Icon>skill-icons:javascript</Icon> JavaScript / <Icon>skill-icons:typescript</Icon> TypeScript</TabsTrigger>
+    <TabsTrigger value="python-dep"><Icon>logos:python</Icon> Python</TabsTrigger>
+    <TabsTrigger value="go-dep"><Icon>logos:go</Icon> Go</TabsTrigger>
+    <TabsTrigger value="lua-dep"><Icon>logos:lua</Icon> Lua</TabsTrigger>
+    <TabsTrigger value="ruby-dep"><Icon>logos:ruby</Icon> Ruby</TabsTrigger>
+    <TabsTrigger value="rust-dep"><Icon>vscode-icons:file-type-rust</Icon> Rust</TabsTrigger>
+    <TabsTrigger value="perl-dep"><PerlIcon /> Perl</TabsTrigger>
+    <TabsTrigger value="linux-dep"><Icon>simple-icons:linux</Icon> Linux</TabsTrigger>
   </TabsList>
 
   <TabsContent id="javascript-dep" value="js-dep">

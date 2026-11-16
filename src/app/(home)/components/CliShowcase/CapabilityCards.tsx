@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import type { CliCapabilityItem } from './data'
 import { motion } from 'motion/react'
+import { REVEAL_EASE } from '../Reveal'
 import { cliCapabilities } from './data'
 
 const FORK_PATHS = [
@@ -137,36 +138,34 @@ function CliCapabilityCard({
     <motion.div
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay, ease: 'easeOut' }}
+      transition={{ duration: 0.7, delay, ease: REVEAL_EASE }}
       viewport={{ once: true, margin: '-80px' }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200/50 bg-white/40 backdrop-blur-xl transition-colors duration-300 hover:border-blue-400/40 dark:border-neutral-800/60 dark:bg-neutral-900/40 dark:hover:border-blue-500/25"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl transition-colors duration-300 hover:border-blue-400/30"
     >
-      {/* 视觉区 */}
       <div className="relative px-5 pt-6 sm:px-7 sm:pt-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-12 left-1/2 h-40 w-3/4 -translate-x-1/2 rounded-full bg-blue-600/10 blur-3xl transition-colors duration-500 group-hover:bg-blue-600/15"
         />
-        <div className="relative rounded-xl border border-neutral-200/40 bg-neutral-100/40 px-3 py-4 sm:px-4 dark:border-neutral-800/50 dark:bg-neutral-950/50">
+        <div className="relative rounded-xl border border-white/10 bg-neutral-950/50 px-3 py-4 sm:px-4">
           {visual}
         </div>
       </div>
 
-      {/* 文字区 */}
       <div className="px-5 pb-6 pt-5 sm:px-7 sm:pb-7">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-bold text-neutral-900 sm:text-xl dark:text-white">
+          <h3 className="text-lg font-bold text-white sm:text-xl">
             {title}
           </h3>
           {tag
             ? (
-                <span className="rounded-full border border-neutral-200 px-2 py-0.5 text-[10px] text-neutral-500 dark:border-neutral-700/60">
+                <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-neutral-400">
                   {tag}
                 </span>
               )
             : null}
         </div>
-        <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+        <p className="mt-2.5 text-sm leading-relaxed text-neutral-400">
           {description}
         </p>
       </div>

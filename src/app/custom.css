@@ -110,3 +110,16 @@ h6 {
     margin-bottom: .25em !important;
   }
 }
+
+/* 着陆页首屏 Plasma 延伸到导航后方，顶部保持全透明，滚动后再磨砂 */
+#nd-nav > div {
+  --tw-backdrop-blur: blur(0);
+  border-bottom-color: transparent;
+  transition: background-color 0.3s ease, border-bottom-color 0.3s ease;
+}
+
+#nd-nav[data-scrolled] > div {
+  --tw-backdrop-blur: blur(var(--blur-lg));
+  border-bottom-color: var(--color-fd-border);
+  background-color: color-mix(in oklab, var(--color-fd-background) 80%, transparent);
+}

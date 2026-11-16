@@ -1,27 +1,43 @@
 'use client'
-
-import type { InputRef, TabsProps } from 'antd'
-import { Button, Checkbox, Col, ConfigProvider, Divider, Flex, Input, InputNumber, Popover, Row, Segmented, Select, Space, Switch, Tabs, theme } from 'antd'
+import type { ReactNode } from 'react'
+import type { ComboboxOption } from '@/components/ui/creatable-combobox'
+import type { SegmentedItem } from '@/components/ui/segmented'
+import { Checkbox } from '@base-ui/react/checkbox'
+import { Input } from '@base-ui/react/input'
+import { NumberField } from '@base-ui/react/number-field'
+import { Popover } from '@base-ui/react/popover'
+import { Switch } from '@base-ui/react/switch'
+import { Tabs } from '@base-ui/react/tabs'
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock'
-import { useTheme } from 'fumadocs-ui/provider/base'
 import { motion } from 'motion/react'
-import { usePathname } from 'next/navigation'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DockerIcon, Icon, PodmanIcon } from '@/components/Icon'
+import { CreatableCombobox } from '@/components/ui/creatable-combobox'
+import { usePortalThemeStyle } from '@/components/ui/portal-theme'
+import { Segmented } from '@/components/ui/segmented'
 import { shikiThemes } from '@/lib/shiki'
 
-function usePrimaryColor() {
-  const { resolvedTheme } = useTheme()
-  const pathname = usePathname()
-  const isDark = resolvedTheme === 'dark'
-  if (pathname.startsWith('/docs/cli'))
-    return isDark ? '#7dd3fc' : '#0ea5e9'
-  if (pathname.startsWith('/docs/api'))
-    return isDark ? '#fbbf24' : '#d97706'
-  if (pathname.startsWith('/docs/openapi'))
-    return isDark ? '#c4b5fd' : '#8b5cf6'
-  return isDark ? '#5eeab0' : '#14b8a6'
-}
+type CliType = 'docker' | 'podman'
+type ComposeType = 'docker-compose-v2' | 'docker-compose-v1' | 'podman-compose'
+
+const mirrorOptions: ComboboxOption[] = [
+  { label: '无', value: '' },
+  { label: '阿里云（官方备用镜像）', value: 'registry.cn-hangzhou.aliyuncs.com/' },
+  { label: '毫秒镜像', value: 'docker.1ms.run/' },
+  { label: 'DaoCloud 道客', value: 'docker.m.daocloud.io/' },
+]
+
+const mountOptions: ComboboxOption[] = [
+  { label: '配置文件', value: 'config' },
+  { label: '运行日志', value: 'log' },
+  { label: '个人文件', value: 'scripts' },
+  { label: '代码仓库', value: 'repo' },
+  { label: '远程文件', value: 'raw' },
+  { label: 'TG机器人', value: 'tgbot' },
+]
+
+const defaultInstallDir = '/opt/arcadia'
+const inputClass = 'h-7 w-full rounded-md border border-fd-border bg-fd-background px-2 text-[13px] text-fd-foreground outline-none transition placeholder:text-fd-muted-foreground focus:border-fd-primary focus:ring-2 focus:ring-fd-primary/20'
 
 function useInstallSharedState() {
   const [windowWidth, setWindowWidth] = useState<number | null>(null)
@@ -33,38 +49,14 @@ function useInstallSharedState() {
   }, [])
   const isMobile = windowWidth !== null && windowWidth < 997
 
-  const { resolvedTheme } = useTheme()
-  const algorithm = useMemo(() => (resolvedTheme === 'dark'
-    ? theme.darkAlgorithm
-    : theme.defaultAlgorithm), [resolvedTheme])
-
-  const mirrorOptions = [
-    { label: '无', value: '' },
-    { label: '阿里云（官方备用镜像）', value: 'registry.cn-hangzhou.aliyuncs.com/' },
-    { label: '毫秒镜像', value: 'docker.1ms.run/' },
-    { label: 'DaoCloud 道客', value: 'docker.m.daocloud.io/' },
-  ]
-
   const [mirror, setMirror] = useState('')
   const [mirrorItems, setMirrorItems] = useState(mirrorOptions)
-  const [mirrorInput, setMirrorInput] = useState('')
-  const mirrorInputRef = useRef<InputRef>(null)
-  const addMirrorItem = (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
-    e.preventDefault()
-    const target = mirrorInput
-    if (target && !mirrorItems.some(item => item.value === target)) {
-      setMirrorItems([
-        ...mirrorItems,
-        { label: target, value: target },
-      ])
-    }
-    setMirror(target)
-    setTimeout(() => {
-      mirrorInputRef.current?.focus()
-      setMirrorInput('')
-    }, 0)
-  }
-
+  const [network, setNetwork] = useState('bridge')
+  const [networkItems, setNetworkItems] = useState<ComboboxOption[]>([
+    { label: 'bridge', value: 'bridge' },
+    { label: 'host', value: 'host' },
+    { label: 'none', value: 'none' },
+  ])
   const [selectedMounts, setSelectedMounts] = useState([
     'config',
     'log',
@@ -75,73 +67,96 @@ function useInstallSharedState() {
   const [useCurrentDir, setUseCurrentDir] = useState(false)
   const [containerName, setContainerName] = useState('arcadia')
   const [hostname, setHostname] = useState('arcadia')
-  const [network, setNetwork] = useState('bridge')
-  const [networkItems, setNetworkItems] = useState(['bridge', 'host', 'none'])
-  const [selectInput, setSelectInput] = useState('')
-  const networkInputRef = useRef<InputRef>(null)
-  const addNetworkItem = (e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
-    e.preventDefault()
-    const target = selectInput || 'bridge'
-    setNetworkItems([...networkItems, target])
-    setSelectInput(target)
-    setTimeout(() => {
-      networkInputRef.current?.focus()
-      setSelectInput('')
-    }, 0)
-  }
-
   const [port, setPort] = useState(5678)
 
-  const mountOptions = [
-    { label: '配置文件', value: 'config' },
-    { label: '运行日志', value: 'log' },
-    { label: '个人文件', value: 'scripts' },
-    { label: '代码仓库', value: 'repo' },
-    { label: '远程文件', value: 'raw' },
-    { label: 'TG机器人', value: 'tgbot' },
-  ]
-
-  const mountPrefix = useCurrentDir ? '.' : '/opt/arcadia'
-
-  const getComposeMountLines = () => (selectedMounts.length > 0
-    ? `\n    volumes:\n${selectedMounts.map(mount => `      - ${mountPrefix}/${mount}:/arcadia/${mount}`).join('\n')}`
-    : '')
-  const getRunMountLines = () => (selectedMounts.length > 0
-    ? `\n${selectedMounts.map(mount => `-v ${useCurrentDir ? '$(pwd)' : '/opt/arcadia'}/${mount}:/arcadia/${mount} \\`).join('\n')}`
-    : '')
+  // 挂载顺序固定按 mountOptions 排列，保证生成的命令顺序稳定
+  function toggleMount(value: string, checked: boolean) {
+    setSelectedMounts((prev) => {
+      const next = checked
+        ? [...prev, value]
+        : prev.filter(m => m !== value)
+      return mountOptions.map(o => o.value).filter(v => next.includes(v))
+    })
+  }
 
   return {
     isMobile,
-    algorithm,
     mirror,
     setMirror,
     mirrorItems,
-    mirrorInput,
-    setMirrorInput,
-    mirrorInputRef,
-    addMirrorItem,
+    setMirrorItems,
+    network,
+    setNetwork,
+    networkItems,
+    setNetworkItems,
     selectedMounts,
-    setSelectedMounts,
+    toggleMount,
     useCurrentDir,
     setUseCurrentDir,
     containerName,
     setContainerName,
     hostname,
     setHostname,
-    network,
-    setNetwork,
-    networkItems,
-    addNetworkItem,
-    selectInput,
-    setSelectInput,
-    networkInputRef,
     port,
     setPort,
-    mountOptions,
-    mountPrefix,
-    getComposeMountLines,
-    getRunMountLines,
   }
+}
+
+type SharedState = ReturnType<typeof useInstallSharedState>
+
+function buildRunCommand(type: CliType, s: SharedState) {
+  const prefix = s.useCurrentDir ? '$(pwd)' : defaultInstallDir
+  const imagePrefix = type === 'podman'
+    ? s.mirror || 'docker.io/'
+    : s.mirror
+  const lines = [
+    `${type} run -dit`,
+    `--name ${s.containerName}`,
+    `--hostname ${s.hostname}`,
+    `--network ${s.network}`,
+    ...(type === 'docker'
+      ? ['--restart always']
+      : []),
+    '--cap-add SYS_PTRACE',
+    `-p ${s.port}:5678`,
+    ...s.selectedMounts.map(mount => `-v ${prefix}/${mount}:/arcadia/${mount}`),
+    `${imagePrefix}supermanito/arcadia`,
+  ]
+  return lines.join(' \\\n')
+}
+
+function buildComposeFile(type: ComposeType, s: SharedState) {
+  const isPodman = type === 'podman-compose'
+  const prefix = s.useCurrentDir ? '.' : defaultInstallDir
+  const imagePrefix = isPodman
+    ? s.mirror || 'docker.io/'
+    : s.mirror
+  const lines = [
+    ...(type === 'docker-compose-v1'
+      ? [`version: '2.0'`]
+      : []),
+    'services:',
+    '  arcadia:',
+    `    image: ${imagePrefix}supermanito/arcadia`,
+    `    container_name: ${s.containerName}`,
+    `    hostname: ${s.hostname}`,
+    ...(isPodman
+      ? []
+      : ['    restart: always']),
+    '    tty: true',
+    '    cap_add:',
+    '      - SYS_PTRACE',
+    `    network_mode: ${s.network}`,
+    '    ports:',
+    `      - ${s.port}:5678`,
+    ...(s.selectedMounts.length > 0
+      ? [
+          '    volumes:',
+          ...s.selectedMounts.map(mount => `      - ${prefix}/${mount}:/arcadia/${mount}`),
+        ]
+      : []),
+  ]
+  return lines.join('\n')
 }
 
 function CodeBlock({ code }: { code: string }) {
@@ -154,286 +169,254 @@ function CodeBlock({ code }: { code: string }) {
   )
 }
 
-function PopoverContent({ s }: { s: ReturnType<typeof useInstallSharedState> }) {
-  const {
-    containerName,
-    setContainerName,
-    hostname,
-    setHostname,
-    network,
-    setNetwork,
-    networkItems,
-    networkInputRef,
-    selectInput,
-    setSelectInput,
-    addNetworkItem,
-    port,
-    setPort,
-    mirror,
-    setMirror,
-    mirrorItems,
-    mirrorInputRef,
-    mirrorInput,
-    setMirrorInput,
-    addMirrorItem,
-    useCurrentDir,
-    setUseCurrentDir,
-    selectedMounts,
-    setSelectedMounts,
-    mountOptions,
-  } = s
-
+function Field({ label, children }: { label: string, children: ReactNode }) {
   return (
-    <div>
-      <Row>
-        <Col>
-          <Flex align="center" vertical wrap="wrap" gap="small">
-            <span style={{ fontWeight: 600 }}>基础配置</span>
-            <Flex align="center" gap="middle">
-              <span>容器名称</span>
-              <Input size="small" style={{ width: '140px' }} placeholder="请输入" value={containerName} onChange={(e) => { setContainerName(e.target.value ?? 'arcadia') }} />
-            </Flex>
-            <Flex align="center" gap="middle">
-              <span>主机名称</span>
-              <Input size="small" style={{ width: '140px' }} placeholder="请输入" value={hostname} onChange={(e) => { setHostname(e.target.value ?? 'arcadia') }} />
-            </Flex>
-            <Flex align="center" gap="middle">
-              <span>网络模式</span>
-              <Select
-                size="small"
-                style={{ width: '140px' }}
-                placeholder="请选择"
-                popupRender={menu => (
-                  <>
-                    {menu}
-                    <Divider style={{ margin: '4px 0' }} />
-                    <Flex align="center" gap="small">
-                      <Input
-                        size="small"
-                        placeholder="请输入"
-                        ref={networkInputRef}
-                        value={selectInput}
-                        onChange={(e) => { setSelectInput(e.target.value) }}
-                        onKeyDown={(e) => { e.stopPropagation() }}
-                      />
-                      <Button size="small" type="text" style={{ padding: '0 4px' }} onClick={addNetworkItem}>
-                        <Icon>mdi:plus</Icon>
-                      </Button>
-                    </Flex>
-                  </>
-                )}
-                options={networkItems.map(item => ({ label: item, value: item }))}
-                defaultValue={network}
-                onChange={(value: string) => { setNetwork(value ?? 'bridge') }}
-              />
-            </Flex>
-            <Flex align="center" gap="middle">
-              <span>端口映射</span>
-              <InputNumber size="small" style={{ width: '140px' }} placeholder="请输入" value={port} onChange={(value) => { setPort(value ?? 5678) }} />
-            </Flex>
-            <Flex align="center" gap="middle">
-              <span>镜像加速</span>
-              <Select
-                size="small"
-                style={{ width: '140px' }}
-                popupMatchSelectWidth={false}
-                placeholder="请选择"
-                popupRender={menu => (
-                  <>
-                    {menu}
-                    <Divider style={{ margin: '4px 0' }} />
-                    <Flex align="center" gap="small">
-                      <Input
-                        size="small"
-                        placeholder="请输入镜像地址"
-                        ref={mirrorInputRef}
-                        value={mirrorInput}
-                        onChange={(e) => { setMirrorInput(e.target.value) }}
-                        onKeyDown={(e) => { e.stopPropagation() }}
-                      />
-                      <Button size="small" type="text" style={{ padding: '0 4px' }} onClick={addMirrorItem}>
-                        <Icon>mdi:plus</Icon>
-                      </Button>
-                    </Flex>
-                  </>
-                )}
-                options={mirrorItems.map(item => ({ label: item.label, value: item.value }))}
-                value={mirror}
-                onChange={(value: string) => { setMirror(value ?? '') }}
-              />
-            </Flex>
-          </Flex>
-        </Col>
-      </Row>
-      <Row>
-        <Col style={{ marginTop: '20px' }}>
-          <Flex align="center" vertical wrap="wrap" gap="small">
-            <span style={{ fontWeight: 600 }}>挂载目录配置</span>
-            <Flex align="center" gap="middle" justify="space-between" style={{ userSelect: 'none', width: '100%' }}>
-              <span>挂载至当前目录</span>
-              <Switch size="small" checked={useCurrentDir} onChange={setUseCurrentDir} />
-            </Flex>
-            <Checkbox.Group
-              style={{
-                userSelect: 'none',
-                marginTop: '2px',
-                display: 'flex',
-                gap: '8px',
-                maxWidth: '212px',
-              }}
-              options={mountOptions}
-              value={selectedMounts}
-              onChange={setSelectedMounts}
-            />
-          </Flex>
-        </Col>
-      </Row>
+    <div className="flex items-center justify-between gap-3">
+      <span className="shrink-0 text-[13px] text-fd-muted-foreground">{label}</span>
+      {children}
     </div>
   )
 }
 
-function CliInstall({ s }: { s: ReturnType<typeof useInstallSharedState> }) {
-  const { isMobile, containerName, hostname, network, port, mirror, getRunMountLines } = s
-  const [type, setType] = useState('docker') // 类型
-
-  const docker = `docker run -dit \\
---name ${containerName} \\
---hostname ${hostname} \\
---network ${network} \\
---restart always \\
---cap-add SYS_PTRACE \\
--p ${port}:5678 \\${getRunMountLines()}
-${mirror}supermanito/arcadia`
-
-  const podman = `podman run -dit \\
---name ${containerName} \\
---hostname ${hostname} \\
---network ${network} \\
---cap-add SYS_PTRACE \\
--p ${port}:5678 \\${getRunMountLines()}
-${mirror || 'docker.io/'}supermanito/arcadia`
-
+function Segment<T extends string>({ value, onChange, items, ariaLabel, equalSlots = true }: {
+  value: T
+  onChange: (value: T) => void
+  items: SegmentedItem[]
+  ariaLabel: string
+  equalSlots?: boolean
+}) {
   return (
-    <div>
-      <Space
-        wrap
-        size="small"
-        style={{
-          paddingBottom: '10px',
-          lineHeight: '0',
-          justifyContent: 'space-between',
-          width: '100%',
-        }}
+    <Segmented
+      aria-label={ariaLabel}
+      items={items}
+      value={value}
+      onChange={v => onChange(v as T)}
+      size="md"
+      equalSlots={equalSlots}
+      radius={8}
+      inset={2}
+      trackColor="var(--color-fd-secondary)"
+      thumbColor="var(--color-fd-background)"
+      textColor="var(--color-fd-muted-foreground)"
+      activeTextColor="var(--color-fd-foreground)"
+      thumbClassName="[filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.15))]"
+    />
+  )
+}
+
+function AdvancedConfig({ s }: { s: SharedState }) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const portalTheme = usePortalThemeStyle(triggerRef)
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        ref={triggerRef}
+        openOnHover
+        delay={100}
+        closeDelay={200}
+        className={`inline-flex h-8 cursor-pointer items-center rounded-md bg-fd-muted text-sm font-medium text-fd-foreground outline-none transition-colors hover:bg-fd-accent ${s.isMobile
+          ? 'w-8 justify-center'
+          : 'gap-1.5 px-2.5'}`}
       >
-        <Segmented
-          className="select-none"
-          options={[
-            { label: 'Docker', value: 'docker', icon: <DockerIcon /> },
-            { label: 'Podman', value: 'podman', icon: <PodmanIcon /> },
-          ]}
-          value={type}
-          onChange={(value) => { setType(value) }}
-        />
-        <Popover
-          trigger={!isMobile
-            ? 'click'
-            : 'hover'}
-          placement={!isMobile
-            ? 'leftTop'
-            : undefined}
-          content={<PopoverContent s={s} />}
+        <Icon size={18} width={18} height={18} style={{ display: 'block', maxWidth: 18, maxHeight: 18 }}>line-md:cog-loop</Icon>
+        {!s.isMobile && <span>高级配置</span>}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          side={s.isMobile ? 'bottom' : 'left'}
+          align={s.isMobile ? 'end' : 'start'}
+          sideOffset={8}
+          collisionPadding={8}
+          className="z-50"
         >
-          <Button type="text" color="default" variant="filled" icon={<Icon size={20}>line-md:cog-loop</Icon>} style={{ padding: '0 4px' }}>
-            { !isMobile
-              ? '高级配置'
-              : undefined }
-          </Button>
-        </Popover>
-      </Space>
-      <div>
-        <CodeBlock code={type === 'docker'
-          ? docker
-          : podman}
+          <Popover.Popup style={portalTheme} className="w-64 origin-[var(--transform-origin)] rounded-xl border border-fd-border bg-fd-popover p-4 text-fd-popover-foreground shadow-lg outline-none transition duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0">
+            <div className="space-y-2">
+              <div className="text-sm font-semibold text-fd-foreground">基础配置</div>
+              <Field label="容器名称">
+                <Input
+                  className={inputClass}
+                  placeholder="请输入"
+                  value={s.containerName}
+                  onChange={e => s.setContainerName(e.target.value)}
+                />
+              </Field>
+              <Field label="主机名称">
+                <Input
+                  className={inputClass}
+                  placeholder="请输入"
+                  value={s.hostname}
+                  onChange={e => s.setHostname(e.target.value)}
+                />
+              </Field>
+              <Field label="网络模式">
+                <CreatableCombobox
+                  className="w-full min-w-0"
+                  placeholder="请选择"
+                  options={s.networkItems}
+                  value={s.network}
+                  onValueChange={s.setNetwork}
+                  onOptionsChange={s.setNetworkItems}
+                />
+              </Field>
+              <Field label="端口映射">
+                <NumberField.Root
+                  className="w-full min-w-0"
+                  value={s.port}
+                  onValueChange={value => s.setPort(value ?? 5678)}
+                  min={1}
+                  max={65535}
+                  step={1}
+                  format={{ useGrouping: false }}
+                >
+                  <NumberField.Group className="flex h-7 items-center overflow-hidden rounded-md border border-fd-border bg-fd-background transition focus-within:border-fd-primary focus-within:ring-2 focus-within:ring-fd-primary/20">
+                    <NumberField.Decrement className="flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground disabled:opacity-40">
+                      <Icon size={14} width={14} height={14} style={{ display: 'block' }}>mdi:minus</Icon>
+                    </NumberField.Decrement>
+                    <NumberField.Input className="h-full w-full min-w-0 bg-transparent text-center text-[13px] text-fd-foreground outline-none" />
+                    <NumberField.Increment className="flex h-full w-6 shrink-0 cursor-pointer items-center justify-center text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground disabled:opacity-40">
+                      <Icon size={14} width={14} height={14} style={{ display: 'block' }}>mdi:plus</Icon>
+                    </NumberField.Increment>
+                  </NumberField.Group>
+                </NumberField.Root>
+              </Field>
+              <Field label="镜像加速">
+                <CreatableCombobox
+                  className="w-full min-w-0"
+                  placeholder="请选择"
+                  options={s.mirrorItems}
+                  value={s.mirror}
+                  onValueChange={s.setMirror}
+                  onOptionsChange={s.setMirrorItems}
+                />
+              </Field>
+            </div>
+            <div className="mt-4 space-y-2 border-t border-fd-border pt-4">
+              <div className="text-sm font-semibold text-fd-foreground">挂载目录配置</div>
+              <div className="flex select-none items-center justify-between gap-3">
+                <span className="text-[13px] text-fd-foreground">挂载至当前目录</span>
+                <Switch.Root
+                  checked={s.useCurrentDir}
+                  onCheckedChange={s.setUseCurrentDir}
+                  className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-fd-muted-foreground/40 outline-none transition focus-visible:ring-2 focus-visible:ring-fd-primary/40 data-[checked]:bg-fd-primary"
+                >
+                  <Switch.Thumb className="pointer-events-none block size-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform dark:bg-fd-foreground data-[checked]:translate-x-[18px]" />
+                </Switch.Root>
+              </div>
+              <div className="grid select-none grid-cols-2 gap-x-3 gap-y-2 pt-0.5">
+                {mountOptions.map(option => (
+                  <label key={option.value} className="flex cursor-pointer items-center gap-2 text-[13px] text-fd-foreground">
+                    <Checkbox.Root
+                      checked={s.selectedMounts.includes(option.value)}
+                      onCheckedChange={checked => s.toggleMount(option.value, checked)}
+                      className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-fd-muted-foreground/40 bg-fd-background outline-none transition data-[unchecked]:hover:border-fd-primary/60 focus-visible:ring-2 focus-visible:ring-fd-primary/40 data-[checked]:border-fd-primary data-[checked]:bg-fd-primary"
+                    >
+                      <Checkbox.Indicator className="flex text-fd-primary-foreground">
+                        <Icon size={12} width={12} height={12} style={{ display: 'block' }}>mdi:check</Icon>
+                      </Checkbox.Indicator>
+                    </Checkbox.Root>
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+
+function CliInstall({ s }: { s: SharedState }) {
+  const [type, setType] = useState<CliType>('docker')
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2 pb-2.5">
+        <Segment
+          ariaLabel="容器运行时"
+          value={type}
+          onChange={setType}
+          equalSlots={!s.isMobile}
+          items={[
+            { value: 'docker', label: 'Docker', icon: <DockerIcon /> },
+            { value: 'podman', label: 'Podman', icon: <PodmanIcon /> },
+          ]}
         />
+        <AdvancedConfig s={s} />
       </div>
+      <CodeBlock code={buildRunCommand(type, s)} />
     </div>
   )
 }
 
-function ComposeInstall({ s }: { s: ReturnType<typeof useInstallSharedState> }) {
-  const { isMobile, getComposeMountLines, mirror, containerName, hostname, network, port, useCurrentDir } = s
-  const [type, setType] = useState('docker-compose-v2') // 类型
+function ComposeInstall({ s }: { s: SharedState }) {
+  const [type, setType] = useState<ComposeType>('docker-compose-v2')
 
   const composeFileName = type === 'podman-compose'
     ? 'podman-compose.yaml'
     : 'docker-compose.yaml'
-  const composeFileContent = type === 'podman-compose'
-    ? `services:\n  arcadia:\n    image: ${mirror || 'docker.io/'}supermanito/arcadia\n    container_name: ${containerName}\n    hostname: ${hostname}\n    tty: true\n    cap_add:\n      - SYS_PTRACE\n    network_mode: ${network}\n    ports:\n      - ${port}:5678${getComposeMountLines()}`
-    : `${type === 'docker-compose-v1'
-      ? 'version: \'2.0\'\n'
-      : ''}services:\n  arcadia:\n    image: ${mirror}supermanito/arcadia\n    container_name: ${containerName}\n    hostname: ${hostname}\n    restart: always\n    tty: true\n    cap_add:\n      - SYS_PTRACE\n    network_mode: ${network}\n    ports:\n      - ${port}:5678${getComposeMountLines()}`
+
+  const steps = [
+    {
+      label: '新建 YAML 文件',
+      code: s.useCurrentDir
+        ? `touch ${composeFileName}`
+        : `mkdir -p ${defaultInstallDir} && cd ${defaultInstallDir}\ntouch ${composeFileName}`,
+    },
+    {
+      label: (
+        <>
+          编辑
+          {' '}
+          <code className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.85em]">{composeFileName}</code>
+        </>
+      ),
+      code: buildComposeFile(type, s),
+    },
+    {
+      label: '启动容器',
+      code: type === 'podman-compose'
+        ? 'podman-compose up -d'
+        : 'docker-compose up -d',
+    },
+  ]
 
   return (
     <div>
-      <Space wrap size="small" style={{ lineHeight: '0', justifyContent: 'space-between', width: '100%' }}>
-        <Segmented
-          className="select-none"
-          options={[
-            {
-              label: isMobile ? 'V2' : 'Docker V2',
-              value: 'docker-compose-v2',
-              icon: <DockerIcon />,
-            },
-            {
-              label: isMobile ? 'V1' : 'Docker V1',
-              value: 'docker-compose-v1',
-              icon: <DockerIcon />,
-            },
-            {
-              label: isMobile ? 'Podman' : 'Podman',
-              value: 'podman-compose',
-              icon: <PodmanIcon />,
-            },
-          ]}
+      <div className="flex items-center justify-between gap-2 pb-2.5">
+        <Segment
+          ariaLabel="编排方式"
           value={type}
-          onChange={(value) => { setType(value) }}
+          onChange={setType}
+          equalSlots={!s.isMobile}
+          items={[
+            {
+              value: 'docker-compose-v2',
+              label: s.isMobile ? 'V2' : 'Docker V2',
+              icon: <DockerIcon />,
+            },
+            {
+              value: 'docker-compose-v1',
+              label: s.isMobile ? 'V1' : 'Docker V1',
+              icon: <DockerIcon />,
+            },
+            { value: 'podman-compose', label: 'Podman', icon: <PodmanIcon /> },
+          ]}
         />
-        <Popover
-          trigger={!isMobile
-            ? 'click'
-            : 'hover'}
-          placement={!isMobile
-            ? 'leftTop'
-            : undefined}
-          content={<PopoverContent s={s} />}
-        >
-          <Button type="text" color="default" variant="filled" icon={<Icon size={20}>line-md:cog-loop</Icon>} style={{ padding: '0 4px' }}>
-            { !isMobile
-              ? '高级配置'
-              : undefined }
-          </Button>
-        </Popover>
-      </Space>
-      <div>
-        <ul>
-          <li>新建 YAML 文件</li>
-          <CodeBlock
-            code={`${useCurrentDir
-              ? `touch ${composeFileName}`
-              : `mkdir -p /opt/arcadia && cd /opt/arcadia\ntouch ${composeFileName}`}`}
-          />
-          <li>
-            编辑
-            {' '}
-            <code>{composeFileName}</code>
-          </li>
-          <CodeBlock code={composeFileContent} />
-          <li>启动容器</li>
-          <CodeBlock code={type === 'podman-compose'
-            ? `podman-compose up -d`
-            : `docker-compose up -d`}
-          />
-        </ul>
+        <AdvancedConfig s={s} />
+      </div>
+      <div className="space-y-3">
+        {steps.map((step, index) => (
+          <div key={index}>
+            <div className="mb-1.5 flex items-center gap-2 text-sm font-medium text-fd-foreground">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-fd-muted text-xs text-fd-muted-foreground">
+                {index + 1}
+              </span>
+              {step.label}
+            </div>
+            <CodeBlock code={step.code} />
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -441,8 +424,6 @@ function ComposeInstall({ s }: { s: ReturnType<typeof useInstallSharedState> }) 
 
 export function InstallCommand() {
   const s = useInstallSharedState()
-  const { algorithm } = s
-  const primaryColor = usePrimaryColor()
   const [activeKey, setActiveKey] = useState('cli')
   const contentRef = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState<number | 'auto'>('auto')
@@ -457,56 +438,26 @@ export function InstallCommand() {
     observer.observe(contentRef.current)
     return () => observer.disconnect()
   }, [])
-  const items: TabsProps['items'] = [
-    {
-      key: 'cli',
-      label: <span className="text-base font-semibold font-mono">CLI 命令行</span>,
-    },
-    {
-      key: 'compose',
-      label: <span className="text-base font-semibold font-mono">Compose 编排</span>,
-    },
-  ]
-  const { resolvedTheme } = useTheme()
-  return (
-    <ConfigProvider
-      theme={{
-        algorithm,
-        token: {
-          colorPrimary: primaryColor,
-          colorLink: primaryColor,
-          colorBorderSecondary: resolvedTheme === 'dark'
-            ? '#6663'
-            : '#cccccc80',
-          borderRadius: 8,
-        },
-        components: {
-          Segmented: {
-            trackBg: resolvedTheme === 'dark'
-              ? '#000'
-              : '#e5e5e5',
-          },
-        },
-      }}
-    >
 
-      <style>
-        {`
-        .ant-tabs-nav-list,
-        .ant-tabs-tab {
-          width: 100%;
-          justify-content: center;
-        }
-      `}
-      </style>
-      <Tabs
-        centered
-        animated={{ inkBar: true, tabPane: false }}
-        activeKey={activeKey}
-        onChange={setActiveKey}
-        items={items}
-        style={{ marginBottom: 16 }}
-      />
+  return (
+    <div>
+      <Tabs.Root value={activeKey} onValueChange={value => setActiveKey(String(value))}>
+        <Tabs.List className="relative mb-4 flex items-center justify-center gap-8 border-b border-fd-border">
+          <Tabs.Tab
+            value="cli"
+            className="relative cursor-pointer px-1 pb-2.5 pt-1 font-mono text-base font-semibold text-fd-muted-foreground outline-none transition-colors hover:text-fd-foreground data-[active]:text-fd-foreground"
+          >
+            CLI 命令行
+          </Tabs.Tab>
+          <Tabs.Tab
+            value="compose"
+            className="relative cursor-pointer px-1 pb-2.5 pt-1 font-mono text-base font-semibold text-fd-muted-foreground outline-none transition-colors hover:text-fd-foreground data-[active]:text-fd-foreground"
+          >
+            Compose 编排
+          </Tabs.Tab>
+          <Tabs.Indicator className="absolute bottom-0 left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] rounded-full bg-fd-primary transition-all duration-300" />
+        </Tabs.List>
+      </Tabs.Root>
       <motion.div
         animate={{ height }}
         transition={{ duration: 0.3, ease: 'easeInOut' }}
@@ -525,6 +476,6 @@ export function InstallCommand() {
           </motion.div>
         </div>
       </motion.div>
-    </ConfigProvider>
+    </div>
   )
 }

@@ -3,6 +3,8 @@ import type { FeatureItem } from './data'
 import { motion } from 'motion/react'
 import React from 'react'
 import { Icon } from '../Icon'
+import { REVEAL_EASE } from '../Reveal'
+import SectionHeading from '../SectionHeading'
 import { features } from './data'
 
 export default function FeatureGrid() {
@@ -38,24 +40,17 @@ export default function FeatureGrid() {
   }
 
   return (
-    <section id="capabilities" className="relative overflow-hidden bg-white dark:bg-neutral-950 py-16 sm:py-24">
+    <section id="capabilities" className="relative overflow-hidden py-16 sm:py-24">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-neutral-700/70 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(58%_42%_at_50%_20%,rgba(37,99,235,0.06),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_50%,rgba(37,99,235,0.10),transparent_72%),radial-gradient(46%_42%_at_38%_54%,rgba(59,130,246,0.05),transparent_72%)]"
       />
       <div className="relative container mx-auto px-4 max-w-7xl">
-        <div className="mb-10 text-center sm:mb-14">
-          <h2 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-4xl">
-            能力全景
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm text-neutral-600 dark:text-neutral-400 sm:text-base">
-            从脚本编写到定时调度，从守护进程到消息聚合，Arcadia 覆盖代码自动化运维的核心环节
-          </p>
-        </div>
+        <SectionHeading
+          title="能力全景"
+          subtitle="从脚本编写到定时调度，从守护进程到消息聚合，Arcadia 覆盖代码自动化运维的核心环节"
+          className="mb-10 sm:mb-14"
+        />
         <div
           ref={containerRef}
           onMouseMove={handleMouseMove}
@@ -88,9 +83,9 @@ function FeatureCard({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
+      transition={{ duration: 0.6, delay: index * 0.05, ease: REVEAL_EASE }}
       viewport={{ once: true }}
-      className="feature-card relative rounded-xl sm:rounded-2xl bg-white/40 dark:bg-neutral-900/40 backdrop-blur-xl border border-neutral-200/50 dark:border-neutral-800/50 shadow-sm p-3 sm:p-5 overflow-hidden group/card"
+      className="feature-card relative rounded-xl sm:rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-3 sm:p-5 overflow-hidden group/card"
     >
       {/* 边框高亮 */}
       <div
@@ -110,15 +105,15 @@ function FeatureCard({
         }}
       />
 
-      <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-blue-50/50 dark:bg-blue-900/20 backdrop-blur-md flex items-center justify-center text-blue-600 dark:text-blue-400 mb-2 sm:mb-4 group-hover/card:scale-110 transition-transform relative z-10 border border-blue-100/30 dark:border-blue-800/30">
+      <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-blue-500/10 backdrop-blur-md flex items-center justify-center text-blue-400 mb-2 sm:mb-4 group-hover/card:scale-110 transition-transform relative z-10 border border-blue-400/20">
         <div className="scale-75 sm:scale-100 flex items-center justify-center">
           <Icon icon={feature.icon} size={32} />
         </div>
       </div>
-      <div className="text-sm sm:text-lg font-bold text-neutral-900 dark:text-white mb-1.5 sm:mb-3 relative z-10 drop-shadow-sm">
+      <div className="text-sm sm:text-lg font-bold text-white mb-1.5 sm:mb-3 relative z-10 drop-shadow-sm">
         {feature.title}
       </div>
-      <div className="text-neutral-600 dark:text-neutral-400 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed relative z-10 line-clamp-3 sm:line-clamp-none">
+      <div className="text-neutral-400 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed relative z-10 line-clamp-3 sm:line-clamp-none">
         {feature.description}
       </div>
     </motion.div>

@@ -7,6 +7,7 @@ import Footer from './Footer'
 import HeroSection from './Hero'
 import PreviewSection from './Preview'
 import ScrollFeaturesSection from './ScrollFeatures'
+import '../landing.css'
 
 export default function HomePageContent() {
   useEffect(() => {
@@ -18,10 +19,22 @@ export default function HomePageContent() {
     const previousBackground = root.style.backgroundColor
     root.style.colorScheme = 'dark'
     root.style.backgroundColor = '#0a0a0a'
+    root.setAttribute('data-landing', '')
     return () => {
       root.style.colorScheme = previousScheme
       root.style.backgroundColor = previousBackground
+      root.removeAttribute('data-landing')
     }
+  }, [])
+
+  useEffect(() => {
+    const nav = document.getElementById('nd-nav')
+    if (!nav)
+      return
+    const onScroll = () => nav.toggleAttribute('data-scrolled', window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   return (

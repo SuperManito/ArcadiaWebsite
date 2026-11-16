@@ -1,90 +1,72 @@
-export interface LogoIconItem {
+export interface LogoMeta {
   href: string
   title: string
-  icon: string
-  mobileSize: number
-  desktopSize: number
-  mobileMarginTop?: string
-  desktopMarginTop?: string
+  /** 缺省时改用组件内联的 SVG，尺寸与对齐由 SVG 自身声明 */
+  icon?: string
+  size?: number
+  marginTop?: number
 }
 
-export const iconLogoItems: LogoIconItem[] = [
+export const logoItems: LogoMeta[] = [
+  {
+    href: 'https://nodejs.org',
+    title: 'Node.js',
+  },
+  {
+    href: 'https://tsx.is',
+    title: 'tsx',
+  },
   {
     href: 'https://typestrong.org/ts-node',
     title: 'ts-node',
     icon: 'logos:tsnode',
-    mobileSize: 14,
-    desktopSize: 42,
-    mobileMarginTop: '0',
-    desktopMarginTop: '2px',
+    size: 40,
   },
   {
     href: 'https://deno.com',
     title: 'Deno',
-    icon: 'vscode-icons:file-type-deno',
-    mobileSize: 20,
-    desktopSize: 48,
   },
   {
     href: 'https://bun.sh',
     title: 'Bun',
-    icon: 'logos:bun',
-    mobileSize: 16,
-    desktopSize: 46,
-    mobileMarginTop: '0',
-    desktopMarginTop: '2px',
   },
   {
     href: 'https://www.python.org',
     title: 'Python',
     icon: 'logos:python',
-    mobileSize: 18,
-    desktopSize: 44,
-    mobileMarginTop: '0',
-    desktopMarginTop: '2px',
+    size: 40,
+    marginTop: 2,
   },
   {
     href: 'https://golang.org',
     title: 'Go',
     icon: 'logos:go',
-    mobileSize: 14,
-    desktopSize: 42,
-    mobileMarginTop: '3px',
-    desktopMarginTop: '2px',
+    size: 36,
+    marginTop: 2,
   },
   {
     href: 'https://www.rust-lang.org',
     title: 'Rust',
     icon: 'vscode-icons:file-type-rust',
-    mobileSize: 18,
-    desktopSize: 52,
+    size: 52,
   },
   {
     href: 'https://www.lua.org',
     title: 'Lua',
     icon: 'logos:lua',
-    mobileSize: 18,
-    desktopSize: 50,
-    mobileMarginTop: '2px',
-    desktopMarginTop: '2px',
+    size: 48,
+    marginTop: 2,
   },
   {
     href: 'https://www.ruby-lang.org',
     title: 'Ruby',
     icon: 'logos:ruby',
-    mobileSize: 16,
-    desktopSize: 36,
-    mobileMarginTop: '0',
-    desktopMarginTop: '2px',
+    size: 40,
+    marginTop: 1,
   },
   {
     href: 'https://www.perl.org',
     title: 'Perl',
-    icon: 'vscode-icons:file-type-perl',
-    mobileSize: 18,
-    desktopSize: 44,
-    mobileMarginTop: '0',
-    desktopMarginTop: '2px',
   },
 ]
 

@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import cn from '../../lib/utils'
 
 function ThreeDMarquee({
@@ -8,7 +8,7 @@ function ThreeDMarquee({
   images: string[]
   className?: string
 }) {
-  // Split the images array into 4 equal parts
+  const reduce = useReducedMotion()
   const chunkSize = Math.ceil(images.length / 4)
   const chunks = Array.from({ length: 4 }, (_, colIndex) => {
     const start = colIndex * chunkSize
@@ -31,18 +31,22 @@ function ThreeDMarquee({
           >
             {chunks.map((subarray, colIndex) => (
               <motion.div
-                animate={{
-                  y: colIndex % 2 === 0
-                    ? 100
-                    : -100,
-                }}
-                transition={{
-                  duration: colIndex % 2 === 0
-                    ? 10
-                    : 15,
-                  repeat: Infinity,
-                  repeatType: 'reverse',
-                }}
+                animate={reduce
+                  ? undefined
+                  : {
+                      y: colIndex % 2 === 0
+                        ? 100
+                        : -100,
+                    }}
+                transition={reduce
+                  ? undefined
+                  : {
+                      duration: colIndex % 2 === 0
+                        ? 10
+                        : 15,
+                      repeat: Infinity,
+                      repeatType: 'reverse',
+                    }}
                 key={`${colIndex}marquee`}
                 className="flex flex-col items-start gap-8"
               >
@@ -62,7 +66,7 @@ function ThreeDMarquee({
                       src={image}
                       alt={`Image ${imageIndex + 1}`}
                       draggable={false}
-                      className="aspect-970/700 rounded-lg object-cover ring ring-gray-950/5 hover:shadow-2xl select-none"
+                      className="aspect-970/700 rounded-lg object-cover ring ring-white/10 hover:shadow-2xl select-none"
                       width={970}
                       height={700}
                     />

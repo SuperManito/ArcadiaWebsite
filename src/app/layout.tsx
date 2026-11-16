@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { AntdRegistry } from '@ant-design/nextjs-registry'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -41,9 +40,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <NextProvider>
           <Banner />
           <Provider>
-            <AntdRegistry>
-              {children}
-            </AntdRegistry>
+            {children}
           </Provider>
         </NextProvider>
         <GoogleAnalytics gaId="G-P076XXL2MH" />

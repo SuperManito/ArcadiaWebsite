@@ -1,0 +1,6 @@
+/* iOS Safari 地址栏收展时 fixed 遮罩按大视口算高，预览层底部会溢出可视区，改用动态视口高度 */
+html[data-landing] .yarl__portal {
+  bottom: auto;
+  height: 100vh;
+  height: 100dvh;
+}
