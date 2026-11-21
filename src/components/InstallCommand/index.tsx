@@ -229,7 +229,7 @@ function AdvancedConfig({ s }: { s: SharedState }) {
           collisionPadding={8}
           className="z-50"
         >
-          <Popover.Popup style={portalTheme} className="w-64 origin-[var(--transform-origin)] rounded-xl border border-fd-border bg-fd-popover p-4 text-fd-popover-foreground shadow-lg outline-none transition duration-150 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0">
+          <Popover.Popup style={portalTheme} className="w-64 origin-(--transform-origin) rounded-xl border border-fd-border bg-fd-popover p-4 text-fd-popover-foreground shadow-lg outline-none transition duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0">
             <div className="space-y-2">
               <div className="text-sm font-semibold text-fd-foreground">基础配置</div>
               <Field label="容器名称">
@@ -297,9 +297,9 @@ function AdvancedConfig({ s }: { s: SharedState }) {
                 <Switch.Root
                   checked={s.useCurrentDir}
                   onCheckedChange={s.setUseCurrentDir}
-                  className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-fd-muted-foreground/40 outline-none transition focus-visible:ring-2 focus-visible:ring-fd-primary/40 data-[checked]:bg-fd-primary"
+                  className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-fd-muted-foreground/40 outline-none transition focus-visible:ring-2 focus-visible:ring-fd-primary/40 data-checked:bg-fd-primary"
                 >
-                  <Switch.Thumb className="pointer-events-none block size-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform dark:bg-fd-foreground data-[checked]:translate-x-[18px]" />
+                  <Switch.Thumb className="pointer-events-none block size-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform dark:bg-fd-foreground data-checked:translate-x-4.5" />
                 </Switch.Root>
               </div>
               <div className="grid select-none grid-cols-2 gap-x-3 gap-y-2 pt-0.5">
@@ -308,7 +308,7 @@ function AdvancedConfig({ s }: { s: SharedState }) {
                     <Checkbox.Root
                       checked={s.selectedMounts.includes(option.value)}
                       onCheckedChange={checked => s.toggleMount(option.value, checked)}
-                      className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-fd-muted-foreground/40 bg-fd-background outline-none transition data-[unchecked]:hover:border-fd-primary/60 focus-visible:ring-2 focus-visible:ring-fd-primary/40 data-[checked]:border-fd-primary data-[checked]:bg-fd-primary"
+                      className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-fd-muted-foreground/40 bg-fd-background outline-none transition data-unchecked:hover:border-fd-primary/60 focus-visible:ring-2 focus-visible:ring-fd-primary/40 data-checked:border-fd-primary data-checked:bg-fd-primary"
                     >
                       <Checkbox.Indicator className="flex text-fd-primary-foreground">
                         <Icon size={12} width={12} height={12} style={{ display: 'block' }}>mdi:check</Icon>
@@ -445,17 +445,17 @@ export function InstallCommand() {
         <Tabs.List className="relative mb-4 flex items-center justify-center gap-8 border-b border-fd-border">
           <Tabs.Tab
             value="cli"
-            className="relative cursor-pointer px-1 pb-2.5 pt-1 font-mono text-base font-semibold text-fd-muted-foreground outline-none transition-colors hover:text-fd-foreground data-[active]:text-fd-foreground"
+            className="relative cursor-pointer px-1 pb-2.5 pt-1 font-mono text-base font-semibold text-fd-muted-foreground outline-none transition-colors hover:text-fd-foreground data-active:text-fd-foreground"
           >
             CLI 命令行
           </Tabs.Tab>
           <Tabs.Tab
             value="compose"
-            className="relative cursor-pointer px-1 pb-2.5 pt-1 font-mono text-base font-semibold text-fd-muted-foreground outline-none transition-colors hover:text-fd-foreground data-[active]:text-fd-foreground"
+            className="relative cursor-pointer px-1 pb-2.5 pt-1 font-mono text-base font-semibold text-fd-muted-foreground outline-none transition-colors hover:text-fd-foreground data-active:text-fd-foreground"
           >
             Compose 编排
           </Tabs.Tab>
-          <Tabs.Indicator className="absolute bottom-0 left-[var(--active-tab-left)] h-0.5 w-[var(--active-tab-width)] rounded-full bg-fd-primary transition-all duration-300" />
+          <Tabs.Indicator className="absolute bottom-0 left-(--active-tab-left) h-0.5 w-(--active-tab-width) rounded-full bg-fd-primary transition-all duration-300" />
         </Tabs.List>
       </Tabs.Root>
       <motion.div

@@ -46,11 +46,10 @@ import { Icon, NodejsIcon, DenoIcon, BunIcon, TSXIcon, TSNodeIcon, PerlIcon } fr
 
         Bun 是一个现代的 JavaScript 和 TypeScript 运行时环境，内置包管理器，专为速度而设计，运行速度极快，并致力于兼容 Node.js API，许多 Node.js 项目可直接运行。
 
-        ```bash title="安装命令（建议分步执行以下命令）"
+        ```bash title="安装命令（分步执行以下命令）"
         apt-get update && apt-get install -y unzip
         curl -fsSL https://bun.sh/install | bash # 失败时请自行解决网络环境等问题
-        bash
-        ln -sf $(which bun) /usr/local/bin/bun
+        ln -sf "$HOME/.bun/bin/bun" /usr/local/bin/bun
         ```
         <Callout>
           建议使用官方提供的默认安装方法，如果你通过其它方法安装那么需要在处理 `PATH` 时设置 `/usr/local/bin` 的软链接（参考最后一行示例命令）
@@ -71,11 +70,10 @@ import { Icon, NodejsIcon, DenoIcon, BunIcon, TSXIcon, TSNodeIcon, PerlIcon } fr
           · 网络访问：允许联网，但禁止访问本机  
         </Callout>
 
-        ```bash title="安装命令（建议分步执行以下命令）"
+        ```bash title="安装命令（分步执行以下命令）"
         apt-get update && apt-get install -y unzip
         curl -fsSL https://deno.land/install.sh | sh # 失败时请自行解决网络环境等问题
-        bash
-        ln -sf $(which deno) /usr/local/bin/deno
+        ln -sf "$HOME/.deno/bin/deno" /usr/local/bin/deno
         ```
         <Callout>
           建议使用官方提供的默认安装方法，如果你通过其它方法安装那么需要在处理 `PATH` 时设置 `/usr/local/bin` 的软链接（参考最后一行示例命令）
@@ -223,11 +221,10 @@ import { Icon, NodejsIcon, DenoIcon, BunIcon, TSXIcon, TSNodeIcon, PerlIcon } fr
 
   <TabsContent id="rust" value="rust">
 
-    ```bash title="安装命令（建议分步执行以下命令）"
+    ```bash title="安装命令（分步执行以下命令）"
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh # 失败时请自行解决网络环境等问题
-    bash
-    ln -sf $(which rustc) /usr/local/bin/rustc
-    ln -sf $(which cargo) /usr/local/bin/cargo
+    ln -sf "$HOME/.cargo/bin/rustc" /usr/local/bin/rustc
+    ln -sf "$HOME/.cargo/bin/cargo" /usr/local/bin/cargo
     cargo install cargo-script # 失败时请自行解决网络环境等问题
     ```
     <Callout>

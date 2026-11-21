@@ -85,7 +85,7 @@ function FeatureCard({
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: index * 0.05, ease: REVEAL_EASE }}
       viewport={{ once: true }}
-      className="feature-card relative rounded-xl sm:rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-3 sm:p-5 overflow-hidden group/card"
+      className="feature-card relative rounded-xl sm:rounded-2xl bg-white/3 backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-3 sm:p-5 overflow-hidden group/card"
     >
       {/* 边框高亮 */}
       <div
