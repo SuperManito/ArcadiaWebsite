@@ -53,6 +53,8 @@ export default function ProductShot() {
           <ImageZoom
             src="/images/preview.png"
             rmiz={{ zoomMargin: 24 } as any}
+            height={1080}
+            width={1920}
             zoomInProps={{
               alt: 'Arcadia 沉浸式代码编辑器界面',
               className: 'rounded-lg border border-white/10 shadow-[0_30px_100px_-30px_rgba(0,0,0,0.9)]',
