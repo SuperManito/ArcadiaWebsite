@@ -2,34 +2,31 @@
 title: 依赖管理操作结果
 ---
 
-在操作依赖（安装、卸载、同步）后，返回依赖项数据用于实时更新
-
 <Callout icon={false}>
-接口路径：`/api/ws`  
-事件名称：`dep:operate`  
+事件：`dep:operate`  
 方向：服务端 → 客户端
 </Callout>
 
 <TypeTable
+  noRequiredMark={true}
   type={{
     id: {
-      description: '唯一标识',
+      description: '依赖 ID',
       type: 'number',
       required: true,
     },
     status: {
-      description: '状态',
+      description: '状态：0 未安装、1 安装中、2 已安装、3 安装失败、4 卸载中、5 处于安装队列中、6 处于卸载队列中',
       type: 'number',
+      required: true,
     },
     installed_ver: {
-      description: '已安装的版本',
+      description: '已安装版本，仅安装完成、卸载完成时返回',
       type: 'string',
     },
     last_error: {
-      description: '最后一次错误信息',
+      description: '最近一次错误信息，失败时可能返回',
       type: 'string',
     },
   }}
 />
-
-根据业务场景返回部分字段，不返回完整记录数据。

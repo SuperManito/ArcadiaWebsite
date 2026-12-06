@@ -24,9 +24,9 @@ import { GET } from '@/components/RequestTag';
       type: 'string',
     },
     type: {
-      description: '渠道类型过滤',
+      description: '渠道类型过滤，支持逗号分隔多值（如 bark,telegram）',
       type: 'string',
-      typeDescription: '取值 apprise、bark、dingding、discord、feishu、googlechat、gotify、kook、pushplus、qqbot、serverchan、telegram、webhook、wecomapp、wecombot、wpush、wxpusher',
+      typeDescription: '取值 apprise、bark、dingding、discord、feishu、googlechat、gotify、kook、pushplus、qqbot、serverchan、telegram、webhook、wecomapp、wecombot、wpush、wxpusher，多个用逗号分隔',
     },
     tags: {
       description: '标签过滤，逗号分隔多个标签名，逐个精确匹配取交集',

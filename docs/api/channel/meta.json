@@ -10,6 +10,7 @@
     "create",
     "update",
     "delete",
+    "delete-batch",
     "test"
   ]
 }

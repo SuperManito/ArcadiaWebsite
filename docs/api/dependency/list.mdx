@@ -24,9 +24,9 @@ import { GET } from '@/components/RequestTag';
       type: 'string',
     },
     status: {
-      description: '安装状态过滤',
-      typeDescription: '0 未安装，1 安装中，2 已安装，3 失败，4 卸载中',
-      type: "string<'0' | '1' | '2' | '3' | '4'>",
+      description: '安装状态过滤，支持逗号分隔多值（如 0,2）',
+      type: 'string',
+      typeDescription: '0 未安装，1 安装中，2 已安装，3 安装失败，4 卸载中，5 处于安装队列中，6 处于卸载队列中，多个用逗号分隔',
     },
     search: {
       description: '搜索内容过滤，涉及依赖名称、备注',
@@ -102,8 +102,8 @@ import { GET } from '@/components/RequestTag';
     },
     status: {
       description: '状态',
-      typeDescription: '0 未安装，1 安装中，2 已安装，3 失败，4 卸载中',
-      type: 'number<0 | 1 | 2 | 3 | 4>',
+      typeDescription: '0 未安装，1 安装中，2 已安装，3 安装失败，4 卸载中，5 处于安装队列中，6 处于卸载队列中',
+      type: 'number<0 | 1 | 2 | 3 | 4 | 5 | 6>',
       required: true,
     },
     last_error: {

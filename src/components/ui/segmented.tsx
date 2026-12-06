@@ -58,18 +58,21 @@ const SIZES = {
     font: 12,
     pad: 10,
     min: 36,
+    inset: 1,
   },
   md: {
     height: 32,
     font: 13,
     pad: 10,
     min: 44,
+    inset: 2,
   },
   lg: {
     height: 40,
     font: 14,
     pad: 18,
     min: 48,
+    inset: 3,
   },
 }
 
@@ -99,7 +102,7 @@ export function Segmented({
   activeTextColor = '#18181b',
   size = 'md',
   radius = 8,
-  inset = 3,
+  inset: insetProp,
   equalSlots = true,
   draggable = true,
   disabled = false,
@@ -107,6 +110,8 @@ export function Segmented({
   thumbClassName = '',
   'aria-label': ariaLabel = 'Segmented control',
 }: SegmentedProps) {
+  const preset = SIZES[size]
+  const inset = insetProp ?? preset.inset
   const list: SegmentedItem[] = items.map(item => (typeof item === 'string'
     ? { value: item, label: item }
     : item))
@@ -299,7 +304,6 @@ export function Segmented({
     itemRefs.current[next]?.focus()
   }
 
-  const preset = SIZES[size]
   const thumbRadius = Math.max(0, radius - inset)
 
   return (

@@ -3,12 +3,11 @@ title: 操作
 ---
 import { POST } from '@/components/RequestTag';
 
+## 依赖操作
+
 <POST>/dependency/operate</POST>
 
-对依赖执行安装、卸载或状态同步操作。安装和卸载任务通过串行队列执行，不会并发。  
-每个任务完成后通过 WebSocket `dep:operate` 事件实时推送结果，具体详见 [依赖管理操作结果](/docs/api/websocket/dependency)。
-
-## 请求
+### 请求
 
 <TypeTable
   type={{
@@ -24,26 +23,43 @@ import { POST } from '@/components/RequestTag';
   }}
 />
 
-## 响应
-
-### install / uninstall
+### 响应
 
 <TypeTable
   type={{
     total: {
-      description: '加入队列的任务数量',
+      description: 'install / uninstall 时返回，加入队列的任务数量',
+      type: 'number',
+    },
+    updated: {
+      description: 'sync 时返回，本次同步更新了状态的记录数',
       type: 'number',
     },
   }}
 />
 
-### sync
+
+## 依赖操作（实时日志）
+
+<POST>/dependency/operate/live</POST>
+
+### 请求
 
 <TypeTable
   type={{
-    updated: {
-      description: '本次同步更新了状态的记录数',
-      type: 'number',
+    action: {
+      description: '操作类型',
+      type: 'string<"install" | "uninstall">',
+      required: true,
+    },
+    ids: {
+      description: '目标依赖 ID 数组',
+      type: 'number[]',
+      required: true,
     },
   }}
 />
+
+### 响应
+
+返回事件 ID 字符串，关于如何获取日志详见 [获取实时日志](/docs/api/websocket/log)。

@@ -68,6 +68,12 @@ import { GET, POST } from '@/components/RequestTag';
       type: 'string',
       required: true,
     },
+    updateAutoCheckEnabled: {
+      description: '是否自动检测可用更新',
+      typeDescription: '"true" 启用，"false" 禁用',
+      type: 'string',
+      required: true,
+    },
   }}
 />
 
@@ -83,7 +89,8 @@ import { GET, POST } from '@/components/RequestTag';
   "messageRetentionDays": "7",
   "taskHistoryRetentionDays": "7",
   "cleanupCronExpression": "23 4 * * *",
-  "cleanupCronEnabled": "true"
+  "cleanupCronEnabled": "true",
+  "updateAutoCheckEnabled": "true"
 }
 ```
 
@@ -141,6 +148,11 @@ import { GET, POST } from '@/components/RequestTag';
     },
     cleanupCronEnabled: {
       description: '是否启用定时自动清理',
+      typeDescription: '"true" 启用，"false" 禁用',
+      type: 'string',
+    },
+    updateAutoCheckEnabled: {
+      description: '是否自动检测可用更新',
       typeDescription: '"true" 启用，"false" 禁用',
       type: 'string',
     },

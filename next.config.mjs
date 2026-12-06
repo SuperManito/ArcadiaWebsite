@@ -13,6 +13,10 @@ const config = {
     : [],
   // output: 'export', // 静态导出模式
   reactStrictMode: true,
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   images: {
     unoptimized: true,
   },
