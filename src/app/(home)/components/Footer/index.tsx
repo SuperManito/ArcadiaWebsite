@@ -24,7 +24,7 @@ export default function Footer() {
             <span className="text-sm font-semibold text-neutral-100 mb-4 sm:mb-6">社区</span>
             <ul className="space-y-3">
               <li>
-                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="http://issue.arcadia.cool/?lang=zh-CN">Issue</Link>
+                <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="https://github.com/SuperManito/Arcadia/issues">Issues</Link>
               </li>
               <li>
                 <Link className="text-sm text-neutral-400 hover:text-blue-400 transition-colors" href="https://t.me/ArcadiaPanelGroup">官方群组</Link>

@@ -1,6 +1,7 @@
 'use client'
 import type { ComponentProps, ReactNode } from 'react'
 import { useTranslations } from '@fuma-translate/react'
+import { cn } from 'cn'
 import * as Primitive from 'fumadocs-core/toc'
 import {
 
@@ -10,8 +11,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { cn } from '../../lib/cn'
-import { mergeRefs } from '../../lib/merge-refs'
+import { mergeRefs } from '@/lib/merge-refs'
 import { useTOCItems } from './index'
 
 interface ComputedSVG {

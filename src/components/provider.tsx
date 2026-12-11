@@ -2,7 +2,7 @@
 import { i18nProvider } from 'fumadocs-ui/i18n'
 import { RootProvider } from 'fumadocs-ui/provider/next'
 import { useTheme } from 'next-themes'
-import { useEffect } from 'react'
+import React, { useEffect } from 'react'
 import SearchDialog from '@/components/search'
 import { translations } from '@/lib/i18n'
 

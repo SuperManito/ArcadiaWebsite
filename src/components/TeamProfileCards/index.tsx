@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react'
+import { cn } from 'cn'
 import Link from 'fumadocs-core/link'
-import { cn } from '@/lib/cn'
 
 export type TeamProfileCardProps = Omit<HTMLAttributes<HTMLElement>, 'title'> & {
   name: ReactNode

@@ -1,9 +1,9 @@
+import { cn } from 'cn'
 import Link from 'fumadocs-core/link'
 import { buttonVariants } from 'fumadocs-ui/components/ui/button'
 import { DocsLayout } from 'fumadocs-ui/layouts/notebook'
 import { DocsBody, DocsPage } from 'fumadocs-ui/layouts/notebook/page'
 import GlitchText from '@/components/GlitchText'
-import { cn } from '@/lib/cn'
 import { baseOptions, DocsTabs } from '@/lib/layout.shared'
 import { source } from '@/lib/source'
 
@@ -14,8 +14,8 @@ export default function Layout() {
       {...base}
       nav={{ ...nav, mode: 'top' }}
       tree={source.getPageTree()}
+      tabs={DocsTabs}
       sidebar={{
-        tabs: DocsTabs,
         collapsible: false,
       }}
     >

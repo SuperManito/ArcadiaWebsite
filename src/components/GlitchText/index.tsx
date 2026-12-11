@@ -1,7 +1,7 @@
 'use client'
 
 import type { FC } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 interface GlitchTextProps {
   children: string

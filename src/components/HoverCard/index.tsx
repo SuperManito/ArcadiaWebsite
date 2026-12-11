@@ -2,8 +2,8 @@
 
 import type { ComponentProps } from 'react'
 import { PreviewCard as PreviewCardPrimitive } from '@base-ui/react/preview-card'
+import { cn } from 'cn'
 import Link from 'fumadocs-core/link'
-import { cn } from '@/lib/cn'
 
 const HoverCard = PreviewCardPrimitive.Root
 

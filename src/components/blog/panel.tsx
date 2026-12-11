@@ -1,8 +1,8 @@
 'use client'
+import { cn } from 'cn'
 import { useCopyButton } from 'fumadocs-ui/utils/use-copy-button'
 import { ChevronDown, ShareIcon } from 'lucide-react'
 import { useState } from 'react'
-import { cn } from '../../lib/cn'
 import { TOCScrollArea, useTOCItems } from '../toc'
 import { TOCItem, TOCItems } from '../toc/default'
 import {

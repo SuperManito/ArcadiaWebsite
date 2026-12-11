@@ -52,7 +52,6 @@ export default function ProductShot() {
         >
           <ImageZoom
             src="/images/preview.png"
-            rmiz={{ zoomMargin: 24 } as any}
             height={1080}
             width={1920}
             zoomInProps={{

@@ -1,3 +1,3 @@
-import { cn } from '@/lib/cn'
+import { cn } from 'cn'
 
 export default cn

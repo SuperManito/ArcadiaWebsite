@@ -1,9 +1,9 @@
 'use client'
 import type { ComponentProps } from 'react'
+import { cn } from 'cn'
 import * as Primitive from 'fumadocs-core/toc'
 import { createContext, use, useRef } from 'react'
-import { cn } from '../../lib/cn'
-import { mergeRefs } from '../../lib/merge-refs'
+import { mergeRefs } from '@/lib/merge-refs'
 
 const TOCContext = createContext<Primitive.TOCItemType[]>([])
 

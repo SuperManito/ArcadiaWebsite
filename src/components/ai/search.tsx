@@ -2,10 +2,11 @@
 import type { UseChatHelpers } from '@ai-sdk/react'
 import type { ReasoningUIPart, Tool, UIToolInvocation } from 'ai'
 import type { ComponentProps, ReactNode, SyntheticEvent } from 'react'
-import type { ChatUIMessage, SearchTool } from '../../app/api/chat/route'
+import type { ChatUIMessage, SearchTool } from '@/app/api/chat/route'
 import { useChat } from '@ai-sdk/react'
 import { Presence } from '@radix-ui/react-presence'
 import { DefaultChatTransport } from 'ai'
+import { cn } from 'cn'
 import { ChevronDown, MessageCircleIcon, RefreshCw, SearchIcon, Send, X } from 'lucide-react'
 import {
   createContext,
@@ -17,7 +18,6 @@ import {
   useState,
 } from 'react'
 import { AnimatedShinyText } from '@/components/ShinyText'
-import { cn } from '../../lib/cn'
 import { Markdown } from '../markdown'
 import { buttonVariants } from '../ui/button'
 

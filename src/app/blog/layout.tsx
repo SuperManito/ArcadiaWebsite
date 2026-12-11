@@ -8,8 +8,8 @@ export default function Layout({ children }: LayoutProps<'/blog'>) {
       nav={{
         title: Logo,
       }}
-      themeSwitch={{
-        component: <ThemeToggle />,
+      slots={{
+        themeSwitch: ThemeToggle,
       }}
       githubUrl={gitConfig.url}
       links={homeLinks()}

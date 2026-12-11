@@ -12,7 +12,6 @@ allowBuilds:
   esbuild: true
   sharp: true
 
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - unrs-resolver
+permissions:
+  ai:
+    skills: false

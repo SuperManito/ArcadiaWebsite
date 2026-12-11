@@ -1,6 +1,6 @@
+import { cn } from 'cn'
 import { buttonVariants } from 'fumadocs-ui/components/ui/button'
 import { HeartHandshake } from 'lucide-react'
-import { cn } from '@/lib/cn'
 
 export default function DonateModal() {
   return (

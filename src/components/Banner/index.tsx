@@ -1,11 +1,11 @@
 'use client'
 
 import { useTranslations } from '@fuma-translate/react'
+import { cn } from 'cn'
 import { buttonVariants } from 'fumadocs-ui/components/ui/button'
 import { X } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { cn } from '@/lib/cn'
 import { releaseNotice } from '@/lib/layout.shared'
 
 const bannerId = 'release-notice'

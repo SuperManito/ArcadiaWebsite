@@ -1,10 +1,10 @@
 'use client'
 import type { ComponentProps, MouseEvent, ReactNode } from 'react'
 import { cva } from 'class-variance-authority'
+import { cn } from 'cn'
 import { useTheme } from 'fumadocs-ui/provider/base'
 import { Airplay, Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { cn } from '@/lib/cn'
 
 const itemVariants = cva('size-6.5 rounded-full p-1.5 text-fd-muted-foreground', {
   variants: {

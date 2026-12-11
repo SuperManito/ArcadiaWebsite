@@ -2,11 +2,11 @@
 
 import type { ComponentProps, ReactNode } from 'react'
 import { cva } from 'class-variance-authority'
+import { cn } from 'cn'
 import Link from 'fumadocs-core/link'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from 'fumadocs-ui/components/ui/collapsible'
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { cn } from '@/lib/cn'
 
 export interface ParameterNode {
   name: string

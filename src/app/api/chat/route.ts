@@ -1,7 +1,7 @@
 import type { GatewayModelId, UIMessage } from 'ai'
 import type { DocumentData } from 'flexsearch'
 import { createOpenRouter } from '@openrouter/ai-sdk-provider'
-import { convertToModelMessages, stepCountIs, streamText, tool } from 'ai'
+import { convertToModelMessages, createUIMessageStreamResponse, stepCountIs, streamText, tool, toUIMessageStream } from 'ai'
 import { Document } from 'flexsearch'
 import { z } from 'zod'
 import { source } from '@/lib/source'
@@ -158,7 +158,9 @@ export async function POST(req: Request) {
     toolChoice: 'auto',
   })
 
-  return result.toUIMessageStreamResponse()
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream }),
+  })
 }
 
 export type SearchTool = typeof searchTool

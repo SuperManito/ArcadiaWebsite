@@ -1,7 +1,7 @@
 'use client'
 import type { ComponentProps } from 'react'
 import { Collapsible as Primitive } from '@base-ui/react/collapsible'
-import { cn } from '../../lib/cn'
+import { cn } from 'cn'
 
 export const Collapsible = Primitive.Root
 

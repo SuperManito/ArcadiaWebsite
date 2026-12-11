@@ -1,7 +1,7 @@
 'use client'
 import type { SharedProps } from 'fumadocs-ui/components/dialog/search'
-import { useDocsSearch } from 'fumadocs-core/search/client'
-import { staticClient } from 'fumadocs-core/search/client/orama-static'
+import { cn } from 'cn'
+import { useStaticSearch } from 'fumadocs-core/search/client/orama-static'
 import {
   SearchDialog,
   SearchDialogClose,
@@ -17,7 +17,6 @@ import { buttonVariants } from 'fumadocs-ui/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/ui/popover'
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
-import { cn } from '@/lib/cn'
 // import { useI18n } from 'fumadocs-ui/contexts/i18n'
 
 const items = [
@@ -51,15 +50,13 @@ export default function DefaultSearchDialog(props: SharedProps) {
   const [open, setOpen] = useState(false)
   const [tag, setTag] = useState<string | undefined>()
   // const { locale } = useI18n() // (optional) for i18n
-  const { search, setSearch, query } = useDocsSearch({
-    client: staticClient({
-      tag,
-    }),
+  const query = useStaticSearch({
+    tag,
     // locale,
   })
 
   return (
-    <SearchDialog search={search} onSearchChange={setSearch} isLoading={query.isLoading} {...props}>
+    <SearchDialog {...query} {...props}>
       <SearchDialogOverlay />
       <SearchDialogContent>
         <SearchDialogHeader>
@@ -67,10 +64,7 @@ export default function DefaultSearchDialog(props: SharedProps) {
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList items={query.data !== 'empty'
-          ? query.data
-          : null}
-        />
+        <SearchDialogList />
 
         <SearchDialogFooter className="flex flex-row flex-wrap gap-2 items-center">
           <Popover open={open} onOpenChange={setOpen}>

@@ -1,9 +1,9 @@
 'use client'
 
+import { cn } from 'cn'
 import { buttonVariants } from 'fumadocs-ui/components/ui/button'
 import { MessagesSquareIcon } from 'lucide-react'
 import { AISearchTrigger } from '@/components/ai/search'
-import { cn } from '@/lib/cn'
 
 export default function AISearchLinkButton() {
   const isMac = typeof navigator !== 'undefined' && /Mac|iPad|iPhone/.test(navigator.platform)

@@ -7,6 +7,7 @@ import {
   NavbarMenuTrigger,
 } from 'fumadocs-ui/layouts/home/navbar'
 import { BookOpen, Plug, Shapes, Terminal } from 'lucide-react'
+import React from 'react'
 
 export const releaseNotice = {
   version: '1.3.0',

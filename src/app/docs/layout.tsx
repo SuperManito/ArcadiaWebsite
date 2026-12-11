@@ -1,10 +1,10 @@
+import { cn } from 'cn'
 import { buttonVariants } from 'fumadocs-ui/components/ui/button'
 import { DocsLayout } from 'fumadocs-ui/layouts/notebook'
 import { MessageCircleIcon } from 'lucide-react'
 import { AISearch, AISearchPanel, AISearchTrigger } from '@/components/ai/search'
 import AISearchLinkButton from '@/components/ai/search-link'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { cn } from '@/lib/cn'
 import { baseOptions, DocsTabs } from '@/lib/layout.shared'
 import { source } from '@/lib/source'
 import { TabThemeProvider } from './theme-provider'
@@ -16,8 +16,8 @@ export default function Layout({ children }: LayoutProps<'/docs'>) {
       <AISearch>
         <DocsLayout
           {...base}
-          themeSwitch={{
-            component: <ThemeToggle />,
+          slots={{
+            themeSwitch: ThemeToggle,
           }}
           nav={{
             ...nav,
@@ -29,8 +29,8 @@ export default function Layout({ children }: LayoutProps<'/docs'>) {
             ...(links ?? []),
           ]}
           tree={source.getPageTree()}
+          tabs={DocsTabs}
           sidebar={{
-            tabs: DocsTabs,
             collapsible: false,
           }}
         >
