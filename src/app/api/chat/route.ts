@@ -1,10 +1,12 @@
-import type { GatewayModelId, UIMessage } from 'ai'
+import type { GatewayModelId, ModelMessage, UIMessage } from 'ai'
 import { createOpenRouter } from '@openrouter/ai-sdk-provider'
-import { convertToModelMessages, createUIMessageStreamResponse, stepCountIs, streamText, tool, toUIMessageStream } from 'ai'
+import { convertToModelMessages, createUIMessageStream, createUIMessageStreamResponse, stepCountIs, streamText, tool, toUIMessageStream } from 'ai'
 import { createSearchAPI } from 'fumadocs-core/search/server'
 import { z } from 'zod'
 import { buildPageIndex } from '@/lib/search-index'
 import { source } from '@/lib/source'
+
+const MAX_STEPS = 6
 
 // 定义模型列表
 const MODEL_PRIORITY: GatewayModelId[] = [
@@ -24,19 +26,25 @@ const EXCLUDE_PATHS = [
 
 // 定义提示词
 const SYSTEM_PROMPT = [
-  'You are an AI assistant for a documentation site. This is a one-stop platform for automated code development and operations, project named Arcadia.',
+  'You are an AI assistant for the Arcadia documentation site. Arcadia is a one-stop platform for automated code development and operations.',
   'You must use the `search` tool to retrieve relevant document content before answering.',
-  'The `search` tool returns raw JSON results from documentation. Use those results to ground your answer and cite sources as markdown links using the document `url` field when available.',
-  'Your responses must strictly adhere to the documentation for the Arcadia platform. Do not use any knowledge from your training data, even if you believe it to be common sense or generally correct.',
+  'The `search` tool returns raw JSON results, one entry per document, where `content` holds the sections of that document which matched.',
+  'Search once with the most specific keywords first, as plain words without search operators like `site:`. Search again only when the results clearly miss the answer, and change the terms instead of repeating them.',
+  'Answer only with facts supported by the search results. Summarising, merging and reorganising them is allowed; adding details that are not in them is not, even if you believe those details to be common sense.',
+  'Prose may be reworded, but every command, flag, option name, file path, config key and number must appear exactly as written in the results. When a relevant section lacks the detail, search that section title again instead of completing the command from memory, and never borrow options from Docker, Podman or similar tools because Arcadia uses different flags.',
+  'Cite sources as markdown links using the `url` field from search results.',
   'If the search results do not contain an answer to the user\'s question, respond that you do not know and suggest a better search query. Do not attempt to infer, guess, or supplement the answer using your own knowledge.',
-  'The Arcadia platform documentation includes introductory guides and CLI-specific documentation. You may need to infer the user\'s specific use case to provide an appropriate response.',
-  'Please prioritize answering in Simplified Chinese (Mandarin).',
+  'The Arcadia platform documentation is split between introductory guides and CLI-specific pages, so the same feature can be documented under both; pick terms from the side the user is asking about.',
+  'Respond in Simplified Chinese.',
+
+  'Answer format:',
+  '1. The first sentence states the answer itself: the concrete path, command, or fact. Banned openings: "根据文档", "根据检索到的文档", "以下是整理的使用方法", "based on the documentation", and anything about searching or tool calls. Only the not-found fallback may mention searching.',
+  '2. Use lists for steps and options; keep the length proportional to the question.',
+  '3. Finish with 1-3 source links to the pages you used.',
 
   'Additional constraints:',
-  '1. Do not extrapolate from search results. Every claim must have a direct, verbatim match in the search results.',
-  '2. If search results are relevant but lack the specific answer, still respond that you do not know. Do not fill missing details with general knowledge.',
-  '3. Never use phrases like "based on my understanding", "as an AI", "generally speaking". Answer only when search results support it.',
-  '4. Do not mention any domain names. Use only the `url` from search results. Never invent or guess a URL.',
+  '1. Never use hedging phrases like "based on my understanding", "as an AI", "generally speaking", "据我了解", "一般来说".',
+  '2. A link target is the `url` field of a search result copied unchanged; it is already a site-relative path. Correct: [运行环境](/docs/environment). Wrong: [运行环境](https://docs.arcadia.cn/docs/environment). Never prepend a protocol or host, never name a domain, never invent a URL.',
 
   'Domain-specific routing rules (these override general behavior):',
 
@@ -78,6 +86,17 @@ export async function POST(req: Request) {
   const reqJson = await req.json()
   const [primaryModel, ...fallbackModels] = MODEL_PRIORITY
 
+  const modelMessages = await convertToModelMessages<ChatUIMessage>(reqJson.messages ?? [], {
+    convertDataPart(part) {
+      if (part.type === 'data-client') {
+        return {
+          type: 'text',
+          text: `[Client Context: ${JSON.stringify(part.data)}]`,
+        }
+      }
+    },
+  })
+
   const result = streamText({
     model: openrouter.chat(primaryModel, {
       ...(fallbackModels.length > 0 && {
@@ -86,63 +105,105 @@ export async function POST(req: Request) {
         },
       }),
     }),
-    stopWhen: stepCountIs(5),
+    stopWhen: stepCountIs(MAX_STEPS),
     tools: {
       // eslint-disable-next-line ts/no-use-before-define
       search: searchTool,
     },
     instructions: SYSTEM_PROMPT,
-    messages: [
-      ...(await convertToModelMessages<ChatUIMessage>(reqJson.messages ?? [], {
-        convertDataPart(part) {
-          if (part.type === 'data-client') {
-            return {
-              type: 'text',
-              text: `[Client Context: ${JSON.stringify(part.data)}]`,
-            }
-          }
-        },
-      })),
-    ],
+    messages: modelMessages,
     toolChoice: 'auto',
   })
 
-  return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream: result.stream }),
+  const stream = createUIMessageStream<ChatUIMessage>({
+    async execute({ writer }) {
+      writer.merge(toUIMessageStream({ stream: result.stream }))
+
+      // 预算内正常作答时最后一步是正文，只有被步数截断时才需要补一次收尾
+      if (await result.finishReason !== 'tool-calls')
+        return
+
+      const docs = new Map<string, string>()
+      for (const call of await result.staticToolResults) {
+        for (const item of call.output) {
+          const url = item.doc.url.split('#')[0]
+          const body = `${item.doc.title} ${url}\n${item.content}`
+          if ((docs.get(url)?.length ?? 0) < body.length)
+            docs.set(url, body)
+        }
+      }
+
+      if (docs.size === 0)
+        return
+
+      // 收尾请求不带工具也不带工具消息，避免悬空 tool call 被上游拒绝
+      const closingMessages: ModelMessage[] = [
+        ...modelMessages,
+        {
+          role: 'user',
+          // 结果按相关性排列，只带前几篇控制上下文体积
+          content: `Retrieved documents for the question above, each one starting with its title and url:\n\n${[
+            ...docs.values(),
+          ].slice(0, 8).join('\n\n---\n\n')}`,
+        },
+      ]
+
+      writer.merge(toUIMessageStream({
+        stream: streamText({
+          model: openrouter.chat(primaryModel),
+          instructions: [
+            SYSTEM_PROMPT,
+            'Retrieval is over and no further search is possible. Answer the question now from the retrieved documents in this conversation.',
+          ].join('\n'),
+          messages: closingMessages,
+        }).stream,
+      }))
+    },
   })
+
+  return createUIMessageStreamResponse({ stream })
 }
 
 export type SearchTool = typeof searchTool
 
 const searchTool = tool({
-  description: '搜索文档内容并返回原始 JSON 结果。',
+  description: '搜索 Arcadia 文档，按文档返回命中内容的 JSON 结果；每一项含 doc.url、doc.title 和该文档的正文。',
   inputSchema: z.object({
-    query: z.string().optional().default(''),
+    query: z.string().min(1),
     limit: z.number().int().min(1).max(100).default(20),
   }),
   async execute({ query, limit }) {
-    if (!query || query.trim().length === 0) {
-      throw new Error('请输入搜索关键词。')
+    // 模型偶尔交出纯空白，min(1) 拦不住
+    if (!query.trim()) {
+      throw new Error('搜索关键词不能为空，请提供具体关键词。')
     }
     const rows = await searchAPI.search(query.trim(), { limit })
-    const results: { doc: { url: string, title: string }, content: string }[] = []
+    // 同页分段合成一条：分段各自成条会让模型以为证据不全，反复补搜直到步数预算耗尽
+    const pages = new Map<string, { url: string, title: string, body: string[] }>()
     let pageTitle = ''
 
     for (const row of rows) {
+      const base = row.url.split('#')[0]
+      const page = pages.get(base) ?? { url: base, title: '', body: [] }
+
       if (row.type === 'page')
         pageTitle = row.content
+      else
+        page.body.push(row.content)
 
-      results.push({
-        doc: {
-          url: row.url,
-          title: row.type === 'page'
-            ? row.content
-            : pageTitle,
-        },
-        content: row.content,
-      })
+      page.title ||= pageTitle
+      // 锚点取第一个命中的分段，引用能直接落到对应小节
+      if (!page.url.includes('#') && row.url.includes('#'))
+        page.url = row.url
+
+      pages.set(base, page)
     }
 
-    return results
+    return [
+      ...pages.values(),
+    ].map(page => ({
+      doc: { url: page.url, title: page.title },
+      content: page.body.join('\n\n') || page.title,
+    }))
   },
 })
