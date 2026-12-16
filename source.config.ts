@@ -1,6 +1,6 @@
 import { remarkSteps } from 'fumadocs-core/mdx-plugins/remark-steps'
 import { defineConfig } from 'fumadocs-mdx/config'
-import { shikiThemes } from '@/lib/shiki'
+import { highlightThemes } from '@/lib/highlight'
 
 export default defineConfig({
   mdxOptions: {
@@ -9,7 +9,7 @@ export default defineConfig({
       parseMdx: true,
     },
     rehypeCodeOptions: {
-      themes: shikiThemes,
+      themes: highlightThemes,
     },
     remarkPlugins: [remarkSteps],
   },

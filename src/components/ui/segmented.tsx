@@ -21,6 +21,8 @@ interface SegmentedProps {
   'size'?: 'sm' | 'md' | 'lg'
   'radius'?: number
   'inset'?: number
+  'font'?: number
+  'iconSize'?: number
   'equalSlots'?: boolean
   'draggable'?: boolean
   'disabled'?: boolean
@@ -102,6 +104,8 @@ export function Segmented({
   activeTextColor = '#18181b',
   size = 'md',
   radius = 8,
+  font,
+  iconSize,
   inset: insetProp,
   equalSlots = true,
   draggable = true,
@@ -328,7 +332,10 @@ export function Segmented({
         '--seg-inset': `${inset}px`,
         '--seg-thumb-radius': `${thumbRadius}px`,
         '--seg-h': `${preset.height}px`,
-        '--seg-font': `${preset.font}px`,
+        '--seg-font': `${font ?? preset.font}px`,
+        '--seg-icon': iconSize
+          ? `${iconSize}px`
+          : undefined,
         '--seg-pad': `${preset.pad}px`,
         '--seg-min': `${preset.min}px`,
         '--seg-ease': 'cubic-bezier(0.23, 1, 0.32, 1)',
@@ -368,7 +375,13 @@ export function Segmented({
           onPointerDown={e => handlePointerDown(e, i)}
           onKeyDown={handleKeyDown}
         >
-          {item.icon}
+          {item.icon && (iconSize
+            ? (
+                <span className="inline-flex size-(--seg-icon) shrink-0 items-center justify-center [&_svg]:size-(--seg-icon)">
+                  {item.icon}
+                </span>
+              )
+            : item.icon)}
           {item.label}
         </button>
       ))}

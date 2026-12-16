@@ -103,13 +103,6 @@ export default function DefaultSearchDialog(props: SharedProps) {
                 )
               })}
             </PopoverContent>
-            <a
-              href="https://orama.com"
-              rel="noreferrer noopener"
-              className="text-xs text-nowrap text-fd-muted-foreground"
-            >
-              Powered by Orama
-            </a>
           </Popover>
         </SearchDialogFooter>
       </SearchDialogContent>

@@ -1,24 +1,24 @@
 'use client'
 import type { UseChatHelpers } from '@ai-sdk/react'
 import type { ReasoningUIPart, Tool, UIToolInvocation } from 'ai'
-import type { ComponentProps, ReactNode, SyntheticEvent } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import type { ChatUIMessage, SearchTool } from '@/app/api/chat/route'
 import { useChat } from '@ai-sdk/react'
+import { AIChatInput, AIChatMessages, AIChatProvider, useAIChat } from '@fumadocs/ai-chat'
 import { Presence } from '@radix-ui/react-presence'
 import { DefaultChatTransport } from 'ai'
 import { cn } from 'cn'
-import { ChevronDown, MessageCircleIcon, RefreshCw, SearchIcon, Send, X } from 'lucide-react'
+import { ChevronDown, SearchIcon, X } from 'lucide-react'
 import {
   createContext,
   use,
   useEffect,
   useEffectEvent,
   useMemo,
-  useRef,
   useState,
 } from 'react'
 import { AnimatedShinyText } from '@/components/ShinyText'
-import { Markdown } from '../markdown'
+import { highlighter } from '@/lib/highlighter'
 import { buttonVariants } from '../ui/button'
 
 const Context = createContext<{
@@ -62,202 +62,26 @@ export function AISearchPanelHeader({ className, ...props }: ComponentProps<'div
 }
 
 export function AISearchInputActions() {
-  const { messages, status, setMessages, regenerate } = useChatContext()
-  const isLoading = status === 'streaming'
+  const { messages, setMessages } = useChatContext()
 
   if (messages.length === 0)
     return null
 
   return (
-    <>
-      {!isLoading && messages.at(-1)?.role === 'assistant' && (
-        <button
-          type="button"
-          className={cn(
-            buttonVariants({
-              color: 'secondary',
-              size: 'sm',
-              className: 'rounded-full gap-1.5',
-            }),
-          )}
-          onClick={() => regenerate()}
-        >
-          <RefreshCw className="size-4" />
-          重试
-        </button>
+    <button
+      type="button"
+      className={cn(
+        buttonVariants({
+          color: 'secondary',
+          size: 'sm',
+          className: 'rounded-full',
+        }),
       )}
-      <button
-        type="button"
-        className={cn(
-          buttonVariants({
-            color: 'secondary',
-            size: 'sm',
-            className: 'rounded-full',
-          }),
-        )}
-        onClick={() => setMessages([])}
-      >
-        清空聊天
-      </button>
-    </>
-  )
-}
-
-const StorageKeyInput = '__ai_search_input'
-export function AISearchInput(props: ComponentProps<'form'>) {
-  const { status, sendMessage, stop } = useChatContext()
-  const [input, setInput] = useState(() => localStorage.getItem(StorageKeyInput) ?? '')
-  const isLoading = status === 'streaming' || status === 'submitted'
-  const onStart = (e?: SyntheticEvent) => {
-    e?.preventDefault()
-    const message = input.trim()
-    if (message.length === 0)
-      return
-
-    void sendMessage({
-      role: 'user',
-      parts: [
-        {
-          type: 'data-client',
-          data: {
-            location: location.href,
-          },
-        },
-        {
-          type: 'text',
-          text: message,
-        },
-      ],
-    })
-    setInput('')
-    localStorage.removeItem(StorageKeyInput)
-  }
-
-  useEffect(() => {
-    if (isLoading)
-      document.getElementById('nd-ai-input')?.focus()
-  }, [isLoading])
-
-  return (
-    <form {...props} className={cn('flex items-start pe-2', props.className)} onSubmit={onStart}>
-      <Input
-        value={input}
-        placeholder={isLoading ? 'AI 正在回答…' : '提问'}
-        autoFocus
-        className="p-3"
-        disabled={status === 'streaming' || status === 'submitted'}
-        onChange={(e) => {
-          setInput(e.target.value)
-          localStorage.setItem(StorageKeyInput, e.target.value)
-        }}
-        onKeyDown={(event) => {
-          if (!event.shiftKey && event.key === 'Enter') {
-            onStart(event)
-          }
-        }}
-      />
-      {isLoading
-        ? (
-            <button
-              key="bn"
-              type="button"
-              className={cn(
-                buttonVariants({
-                  color: 'secondary',
-                  className: 'transition-all rounded-full mt-2 gap-2',
-                }),
-              )}
-              onClick={stop}
-            >
-              <LoadingIcon className="size-4 text-fd-muted-foreground" />
-              中止回答
-            </button>
-          )
-        : (
-            <button
-              key="bn"
-              type="submit"
-              className={cn(
-                buttonVariants({
-                  color: 'primary',
-                  className: 'transition-all rounded-full mt-2',
-                }),
-              )}
-              disabled={input.length === 0}
-            >
-              <Send className="size-4" />
-            </button>
-          )}
-    </form>
-  )
-}
-
-function List(props: Omit<ComponentProps<'div'>, 'dir'>) {
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!containerRef.current)
-      return
-    function callback() {
-      const container = containerRef.current
-      if (!container)
-        return
-
-      container.scrollTo({
-        top: container.scrollHeight,
-        behavior: 'instant',
-      })
-    }
-
-    const observer = new ResizeObserver(callback)
-    callback()
-
-    const element = containerRef.current?.firstElementChild
-
-    if (element) {
-      observer.observe(element)
-    }
-
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
-
-  return (
-    <div
-      ref={containerRef}
-      {...props}
-      className={cn('fd-scroll-container overflow-y-auto min-w-0 flex flex-col', props.className)}
+      onClick={() => setMessages([])}
     >
-      {props.children}
-    </div>
+      清空聊天
+    </button>
   )
-}
-
-function Input(props: ComponentProps<'textarea'>) {
-  const ref = useRef<HTMLDivElement>(null)
-  const shared = cn('col-start-1 row-start-1', props.className)
-
-  return (
-    <div className="grid flex-1">
-      <textarea
-        id="nd-ai-input"
-        {...props}
-        className={cn(
-          'resize-none bg-transparent placeholder:text-fd-muted-foreground focus-visible:outline-none',
-          shared,
-        )}
-      />
-      <div ref={ref} className={cn(shared, 'break-all invisible')}>
-        {`${props.value?.toString() ?? ''}\n`}
-      </div>
-    </div>
-  )
-}
-
-const roleName: Record<string, string> = {
-  user: '你',
-  assistant: 'Arcadia',
 }
 
 function LoadingIcon({ className }: { className?: string }) {
@@ -304,20 +128,6 @@ function SearchBlock({ call }: { call: UIToolInvocation<SearchTool> }) {
   )
 }
 
-function PendingBlock() {
-  return (
-    <div>
-      <p className="mb-1 text-sm font-medium text-fd-primary">Arcadia</p>
-      <div className="text-xs border rounded-lg overflow-hidden">
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-fd-muted-foreground">
-          <LoadingIcon className="size-3" />
-          <span className="font-medium"><AnimatedShinyText>正在处理中，请稍后…</AnimatedShinyText></span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function ThinkingBlock({ text, isThinking }: { text: string, isThinking: boolean }) {
   const [expanded, setExpanded] = useState(true)
 
@@ -351,82 +161,46 @@ function ThinkingBlock({ text, isThinking }: { text: string, isThinking: boolean
   )
 }
 
-function Message({ message, isActive = false, ...props }: { message: ChatUIMessage, isActive?: boolean } & ComponentProps<'div'>) {
-  let markdown = ''
-  let reasoningText = ''
-  let isThinking = false
-  const searchCalls: UIToolInvocation<SearchTool>[] = []
-
-  for (const part of message.parts ?? []) {
-    if (part.type === 'text') {
-      markdown += part.text
-      continue
-    }
-
-    if (part.type === 'reasoning') {
-      const rp = part as ReasoningUIPart
-      reasoningText += rp.text
-      if (rp.state === 'streaming' && isActive)
-        isThinking = true
-      continue
-    }
-
-    if (part.type.startsWith('tool-')) {
-      const toolName = part.type.slice('tool-'.length)
-      const p = part as UIToolInvocation<Tool>
-
-      if (toolName !== 'search' || !p.toolCallId)
-        continue
-      searchCalls.push(p)
-    }
+// 稳定引用：官方 Message 按 part 逐项 memo，重建 renderPart 会让已定稿的消息重渲染
+function renderPart(part: ChatUIMessage['parts'][number], live: boolean): ReactNode {
+  if (part.type === 'reasoning') {
+    const rp = part as ReasoningUIPart
+    return <ThinkingBlock text={rp.text} isThinking={rp.state === 'streaming' && live} />
   }
 
-  return (
-    <div onClick={e => e.stopPropagation()} {...props}>
-      <div
-        className={cn(
-          'mb-1 flex items-center gap-1.5',
-          message.role === 'assistant'
-            ? 'text-fd-primary'
-            : 'text-fd-muted-foreground',
-        )}
-      >
-        <span className="text-sm font-medium">{roleName[message.role] ?? 'unknown'}</span>
-        {isActive && message.role === 'assistant' && (
-          <LoadingIcon className="size-3 opacity-60" />
-        )}
-      </div>
+  if (part.type !== 'tool-search')
+    return null
 
-      {message.role === 'assistant' && reasoningText && (
-        <ThinkingBlock text={reasoningText} isThinking={isThinking} />
-      )}
+  const call = part as UIToolInvocation<Tool>
+  if (!call.toolCallId || (Array.isArray(call.output) && call.output.length === 0))
+    return null
 
-      {searchCalls
-        .filter(c => !(Array.isArray(c.output) && c.output.length === 0))
-        .map(call => (
-          <SearchBlock key={call.toolCallId} call={call} />
-        ))}
-
-      {markdown && (
-        <div className="prose text-sm">
-          <Markdown text={markdown} />
-        </div>
-      )}
-    </div>
-  )
+  return <SearchBlock call={call as UIToolInvocation<SearchTool>} />
 }
 
 export function AISearch({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
   const chat = useChat<ChatUIMessage>({
     id: 'search',
+    throttle: 40,
     transport: new DefaultChatTransport({
       api: '/api/chat',
     }),
   })
 
   return (
-    <Context value={useMemo(() => ({ chat, open, setOpen }), [chat, open])}>{children}</Context>
+    <AIChatProvider chat={chat} renderPart={renderPart} highlighter={highlighter}>
+      <ChatBridge chat={chat}>{children}</ChatBridge>
+    </AIChatProvider>
+  )
+}
+
+function ChatBridge({ chat, children }: { chat: UseChatHelpers<ChatUIMessage>, children: ReactNode }) {
+  const { open, setOpen } = useAIChat()
+
+  return (
+    <Context value={useMemo(() => ({ chat, open, setOpen }), [chat, open, setOpen])}>
+      {children}
+    </Context>
   )
 }
 
@@ -500,66 +274,15 @@ export function AISearchPanel() {
         >
           <div className="flex flex-col size-full p-2 lg:p-3 lg:w-(--ai-chat-width)">
             <AISearchPanelHeader />
-            <AISearchPanelList className="flex-1" />
-            <div className="rounded-xl border bg-fd-secondary text-fd-secondary-foreground shadow-sm has-focus-visible:shadow-md">
-              <AISearchInput />
-              <div className="flex items-center gap-1.5 p-1 empty:hidden">
-                <AISearchInputActions />
-              </div>
+            <AIChatMessages className="flex-1" />
+            <AIChatInput className="mt-2" />
+            <div className="flex items-center gap-1.5 p-1 empty:hidden">
+              <AISearchInputActions />
             </div>
           </div>
         </div>
       </Presence>
     </>
-  )
-}
-
-export function AISearchPanelList({ className, style, ...props }: ComponentProps<'div'>) {
-  const chat = useChatContext()
-  const messages = chat.messages.filter(msg => msg.role !== 'system')
-  const isPending = chat.status === 'submitted'
-
-  return (
-    <List
-      className={cn('py-4 overscroll-contain', className)}
-      style={{
-        maskImage:
-          'linear-gradient(to bottom, transparent, white 1rem, white calc(100% - 1rem), transparent 100%)',
-        ...style,
-      }}
-      {...props}
-    >
-      {messages.length === 0 && !isPending
-        ? (
-            <div className="text-sm text-fd-muted-foreground/80 size-full flex flex-col items-center justify-center text-center gap-2">
-              <MessageCircleIcon fill="currentColor" stroke="none" />
-              <p onClick={e => e.stopPropagation()}>请在下方开始新的聊天。</p>
-            </div>
-          )
-        : (
-            <div className="flex flex-col px-3 gap-4">
-              {messages.map((item, index) => (
-                <Message
-                  key={item.id}
-                  message={item}
-                  isActive={
-                    chat.status === 'streaming'
-                    && index === messages.length - 1
-                    && item.role === 'assistant'
-                  }
-                />
-              ))}
-              {isPending && <PendingBlock />}
-              {chat.error && (
-                <p className="text-xs text-red-500 wrap-break-word whitespace-pre-wrap">
-                  {chat.error.message.startsWith('Invalid input') || chat.error.message.includes('Type validation failed')
-                    ? '工具调用参数无效，请重试。'
-                    : chat.error.message || '请求失败，请重试。'}
-                </p>
-              )}
-            </div>
-          )}
-    </List>
   )
 }
 

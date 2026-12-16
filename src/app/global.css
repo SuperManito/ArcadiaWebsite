@@ -2,11 +2,12 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 @import 'fumadocs-openapi/css/preset.css';
+@import '@fumadocs/ai-chat/css/preset.css';
 @import './custom.css';
 
 @theme {
   --font: system-ui, -apple-system, blinkmacsystemfont, "Segoe UI", roboto, "Helvetica Neue", arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-mono: "SF Mono", "Monaspace Neno", "JetBrains Mono", Consolas, "Courier New", monospace;
+  --font-mono: "SF Mono", "Monaspace Neon", "JetBrains Mono", Consolas, "Courier New", monospace;
 }
 
 @font-face {

@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
-import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock'
+import { createDynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock.core'
 import defaultMdxComponents from 'fumadocs-ui/mdx'
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime'
 import {
@@ -13,6 +13,7 @@ import { remark } from 'remark'
 import remarkGfm from 'remark-gfm'
 import remarkRehype from 'remark-rehype'
 import { visit } from 'unist-util-visit'
+import { highlighter } from '@/lib/highlighter'
 
 export interface Processor {
   process: (content: string) => Promise<ReactNode>
@@ -78,6 +79,8 @@ function createProcessor(): Processor {
     },
   }
 }
+
+const DynamicCodeBlock = createDynamicCodeBlock({ highlighter })
 
 function Pre(props: ComponentProps<'pre'>) {
   const code = Children.only(props.children) as ReactElement

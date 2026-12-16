@@ -8,14 +8,14 @@ import { NumberField } from '@base-ui/react/number-field'
 import { Popover } from '@base-ui/react/popover'
 import { Switch } from '@base-ui/react/switch'
 import { Tabs } from '@base-ui/react/tabs'
-import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock'
+import { createDynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock.core'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { DockerIcon, Icon, PodmanIcon } from '@/components/Icon'
 import { CreatableCombobox } from '@/components/ui/creatable-combobox'
 import { usePortalThemeStyle } from '@/components/ui/portal-theme'
 import { Segmented } from '@/components/ui/segmented'
-import { shikiThemes } from '@/lib/shiki'
+import { highlighter } from '@/lib/highlighter'
 
 type CliType = 'docker' | 'podman'
 type ComposeType = 'docker-compose-v2' | 'docker-compose-v1' | 'podman-compose'
@@ -159,12 +159,13 @@ function buildComposeFile(type: ComposeType, s: SharedState) {
   return lines.join('\n')
 }
 
+const DynamicCodeBlock = createDynamicCodeBlock({ highlighter })
+
 function CodeBlock({ code }: { code: string }) {
   return (
     <DynamicCodeBlock
       lang="bash"
       code={code}
-      options={{ themes: shikiThemes }}
     />
   )
 }
@@ -331,7 +332,7 @@ function CliInstall({ s }: { s: SharedState }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-2 pb-2.5">
+      <div className="flex items-center justify-between gap-2 pb-2.5 text-sm">
         <Segment
           ariaLabel="容器运行时"
           value={type}
@@ -383,7 +384,7 @@ function ComposeInstall({ s }: { s: SharedState }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-2 pb-2.5">
+      <div className="flex items-center justify-between gap-2 pb-2.5 text-sm">
         <Segment
           ariaLabel="编排方式"
           value={type}

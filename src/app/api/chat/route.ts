@@ -1,9 +1,9 @@
 import type { GatewayModelId, UIMessage } from 'ai'
-import type { DocumentData } from 'flexsearch'
 import { createOpenRouter } from '@openrouter/ai-sdk-provider'
 import { convertToModelMessages, createUIMessageStreamResponse, stepCountIs, streamText, tool, toUIMessageStream } from 'ai'
-import { Document } from 'flexsearch'
+import { createSearchAPI } from 'fumadocs-core/search/server'
 import { z } from 'zod'
+import { buildPageIndex } from '@/lib/search-index'
 import { source } from '@/lib/source'
 
 // 定义模型列表
@@ -54,72 +54,21 @@ const SYSTEM_PROMPT = [
   'If the document does not contain the answer, respond that you cannot find the information and suggest the user check the "代码同步" page directly.',
 ].join('\n')
 
-interface CustomDocument extends DocumentData {
-  url: string
-  title: string
-  description: string
-  content: string
-}
-
 export type ChatUIMessage = UIMessage<
   never,
   {
     client: {
       location: string
+      title: string
     }
   }
 >
 
-const searchServer = createSearchServer()
-
-async function createSearchServer() {
-  const search = new Document<CustomDocument>({
-    document: {
-      id: 'url',
-      index: ['title', 'description', 'content'],
-      store: true,
-    },
-  })
-
-  const docs = await chunkedAll(
-    source.getPages().map(async (page) => {
-      if (!('getText' in page.data))
-        return null
-      if (EXCLUDE_PATHS.some(path => page.url.includes(path))) {
-        return null
-      }
-
-      try {
-        return {
-          title: page.data.title,
-          description: page.data.description,
-          url: page.url,
-          content: await page.data.getText('processed'),
-        } as CustomDocument
-      }
-      catch {
-        return null
-      }
-    }),
-  )
-
-  const validDocs = docs.filter(Boolean)
-  for (const doc of validDocs) {
-    if (doc)
-      search.add(doc)
-  }
-
-  return search
-}
-
-async function chunkedAll<O>(promises: Promise<O>[]): Promise<O[]> {
-  const SIZE = 50
-  const out: O[] = []
-  for (let i = 0; i < promises.length; i += SIZE) {
-    out.push(...(await Promise.all(promises.slice(i, i + SIZE))))
-  }
-  return out
-}
+const searchAPI = createSearchAPI('advanced', {
+  indexes: () => source.getPages()
+    .filter(page => !EXCLUDE_PATHS.some(path => page.url.includes(path)))
+    .map(buildPageIndex),
+})
 
 const openrouter = createOpenRouter({
   apiKey: process.env.OPENROUTER_API_KEY,
@@ -169,13 +118,31 @@ const searchTool = tool({
   description: '搜索文档内容并返回原始 JSON 结果。',
   inputSchema: z.object({
     query: z.string().optional().default(''),
-    limit: z.number().int().min(1).max(100).default(10),
+    limit: z.number().int().min(1).max(100).default(20),
   }),
   async execute({ query, limit }) {
     if (!query || query.trim().length === 0) {
       throw new Error('请输入搜索关键词。')
     }
-    const search = await searchServer
-    return await search.searchAsync(query.trim(), { limit, merge: true, enrich: true })
+    const rows = await searchAPI.search(query.trim(), { limit })
+    const results: { doc: { url: string, title: string }, content: string }[] = []
+    let pageTitle = ''
+
+    for (const row of rows) {
+      if (row.type === 'page')
+        pageTitle = row.content
+
+      results.push({
+        doc: {
+          url: row.url,
+          title: row.type === 'page'
+            ? row.content
+            : pageTitle,
+        },
+        content: row.content,
+      })
+    }
+
+    return results
   },
 })
