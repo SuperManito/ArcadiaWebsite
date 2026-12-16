@@ -62,7 +62,7 @@ export function AISearchPanelHeader({ className, ...props }: ComponentProps<'div
 }
 
 export function AISearchInputActions() {
-  const { messages, setMessages } = useChatContext()
+  const { stop, messages, setMessages } = useChatContext()
 
   if (messages.length === 0)
     return null
@@ -77,7 +77,10 @@ export function AISearchInputActions() {
           className: 'rounded-full',
         }),
       )}
-      onClick={() => setMessages([])}
+      onClick={() => {
+        stop()
+        setMessages([])
+      }}
     >
       清空聊天
     </button>
@@ -98,13 +101,14 @@ function LoadingIcon({ className }: { className?: string }) {
   )
 }
 
-function SearchBlock({ call }: { call: UIToolInvocation<SearchTool> }) {
+function SearchBlock({ call, live }: { call: UIToolInvocation<SearchTool>, live: boolean }) {
   const hasError = call.state === 'output-error' || call.state === 'output-denied'
-  const isSearching = !hasError && !call.output
+  // 停止后不会再有 output，不判 live 这行会一直转
+  const isSearching = live && !hasError && !call.output
   const query = (call.input as { query?: string } | undefined)?.query
 
   return (
-    <div className="mb-3 text-xs border rounded-lg overflow-hidden">
+    <div className="text-xs border rounded-lg overflow-hidden">
       <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-fd-muted-foreground">
         {isSearching
           ? <LoadingIcon className="size-3" />
@@ -114,7 +118,9 @@ function SearchBlock({ call }: { call: UIToolInvocation<SearchTool> }) {
             ? (call.errorText ?? '搜索失败')
             : isSearching
               ? <AnimatedShinyText>正在搜索</AnimatedShinyText>
-              : `${call.output?.length ?? 0} 条搜索结果`}
+              : call.output
+                ? `${call.output.length} 条搜索结果`
+                : '搜索已停止'}
         </span>
         {query && !hasError && (
           <span className="text-fd-muted-foreground/60 truncate min-w-0">
@@ -139,7 +145,7 @@ function ThinkingBlock({ text, isThinking }: { text: string, isThinking: boolean
   }, [isThinking])
 
   return (
-    <div className="mb-2 text-xs border rounded-lg overflow-hidden">
+    <div className="text-xs border rounded-lg overflow-hidden">
       <button
         type="button"
         className="w-full flex items-center gap-1.5 px-2.5 py-1.5 text-fd-muted-foreground hover:bg-fd-muted/40 transition-colors text-left"
@@ -161,7 +167,6 @@ function ThinkingBlock({ text, isThinking }: { text: string, isThinking: boolean
   )
 }
 
-// 稳定引用：官方 Message 按 part 逐项 memo，重建 renderPart 会让已定稿的消息重渲染
 function renderPart(part: ChatUIMessage['parts'][number], live: boolean): ReactNode {
   if (part.type === 'reasoning') {
     const rp = part as ReasoningUIPart
@@ -175,7 +180,7 @@ function renderPart(part: ChatUIMessage['parts'][number], live: boolean): ReactN
   if (!call.toolCallId || (Array.isArray(call.output) && call.output.length === 0))
     return null
 
-  return <SearchBlock call={call as UIToolInvocation<SearchTool>} />
+  return <SearchBlock call={call as UIToolInvocation<SearchTool>} live={live} />
 }
 
 export function AISearch({ children }: { children: ReactNode }) {
@@ -252,6 +257,9 @@ export function AISearchPanel() {
           to {
             width: 0px;
           }
+        }
+        .ai-chat-messages .prose-no-margin:empty {
+          display: none;
         }`}
       </style>
       <Presence present={open}>
@@ -274,7 +282,7 @@ export function AISearchPanel() {
         >
           <div className="flex flex-col size-full p-2 lg:p-3 lg:w-(--ai-chat-width)">
             <AISearchPanelHeader />
-            <AIChatMessages className="flex-1" />
+            <AIChatMessages className="ai-chat-messages flex-1" />
             <AIChatInput className="mt-2" />
             <div className="flex items-center gap-1.5 p-1 empty:hidden">
               <AISearchInputActions />
