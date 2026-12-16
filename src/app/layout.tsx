@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import { NextProvider } from 'fumadocs-core/framework/next'
 import { Inter } from 'next/font/google'
 import Banner from '@/components/Banner'
@@ -44,7 +43,6 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </Provider>
         </NextProvider>
         <GoogleAnalytics gaId="G-P076XXL2MH" />
-        <SpeedInsights />
         <Analytics />
       </body>
     </html>
