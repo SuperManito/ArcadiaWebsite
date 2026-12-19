@@ -5,10 +5,9 @@ import Reveal from '../Reveal'
 import CapabilityCards from './CapabilityCards'
 import { fileExtensions } from './data'
 import LanguageLogos from './LanguageLogos'
-import TypewriterEffect from './TypewriterEffect'
+import TextCascade from './TextCascade'
 
 export default function CliShowcase() {
-  const [fileType, setFileType] = useState(fileExtensions[0])
   const [index, setIndex] = useState(0)
 
   useEffect(() => {
@@ -23,22 +22,7 @@ export default function CliShowcase() {
     return () => clearTimeout(timeout)
   }, [])
 
-  useEffect(() => {
-    setFileType(fileExtensions[index])
-  }, [index])
-
-  const words = [
-    {
-      text: 'arcadia',
-    },
-    {
-      text: 'run',
-    },
-    {
-      text: `script.${fileType}`.padEnd(10, ' '),
-      className: 'text-blue-400',
-    },
-  ]
+  const fileType = fileExtensions[index]
 
   return (
     <div className="relative overflow-hidden py-12 sm:py-24">
@@ -67,9 +51,13 @@ export default function CliShowcase() {
               <span className="block text-[.9rem] tracking-tighter text-neutral-400 md:text-[1.1rem]">一键运行代码文件，支持多种主流编程语言</span>
             </BlurFade>
           </div>
-          <div className="w-54 md:w-125">
-            <TypewriterEffect words={words} />
-          </div>
+          <Reveal blur={false}>
+            <div className="flex my-4 lg:my-6 whitespace-nowrap text-xl lg:text-3xl xl:text-5xl font-bold font-mono">
+              <span className="shrink-0 text-black dark:text-white">arcadia run&nbsp;</span>
+              {/* 槽位按最长的三字符后缀预留，负 margin 收回多出的那一格，让默认的 script.xx 整行居中 */}
+              <TextCascade className="-mr-[1ch] shrink-0 text-blue-400" text={`script.${fileType}`.padEnd(10, ' ')} />
+            </div>
+          </Reveal>
           <Reveal delay={0.15} blur={false}>
             <LanguageLogos />
           </Reveal>

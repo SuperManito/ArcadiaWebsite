@@ -5,11 +5,9 @@ minimumReleaseAgeExclude:
   - '@fuma-*'
   - '@fumari/*'
 
-trustPolicy: no-downgrade
 shellEmulator: true
 
 allowBuilds:
-  esbuild: true
   sharp: true
 
 permissions:
