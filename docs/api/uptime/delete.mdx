@@ -1,0 +1,31 @@
+---
+title: 删除监控项
+---
+import { DELETE } from '@/components/RequestTag';
+
+<DELETE>/uptime</DELETE>
+
+## 请求
+
+<TypeTable
+  type={{
+    id: {
+      description: '监控项唯一标识，标量或数组，数组自动剔除非法值并去重，无有效 id 时返回失败；删除时级联清理对应的检查明细、日聚合与故障事件',
+      type: 'number | number[]',
+      required: true,
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    count: {
+      description: '实际删除的监控项数量',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>

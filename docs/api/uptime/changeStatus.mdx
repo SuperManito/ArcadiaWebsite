@@ -1,0 +1,37 @@
+---
+title: 启用或停用
+---
+import { POST } from '@/components/RequestTag';
+
+<POST>/uptime/status</POST>
+
+## 请求
+
+<TypeTable
+  type={{
+    id: {
+      description: '监控项唯一标识，标量或数组，数组自动剔除非法值并去重，无有效 id 时返回失败',
+      type: 'number | number[]',
+      required: true,
+    },
+    enable: {
+      description: '目标状态，已处于目标状态的监控项不重复操作；0 停用会关闭进行中故障且不发通知，1 启用会重置连续失败计数起点并排队立即检查',
+      type: 'number<1 | 0>',
+      typeDescription: '1 启用，0 停用，其它值返回失败',
+      required: true,
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    count: {
+      description: '实际变更状态的监控项数量',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>

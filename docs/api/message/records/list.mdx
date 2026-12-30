@@ -32,7 +32,7 @@ import { GET } from '@/components/RequestTag';
     category: {
       description: '消息分类过滤，支持逗号分隔多值（如 system,cron）',
       type: 'string',
-      typeDescription: 'system、cron、user，多个用逗号分隔',
+      typeDescription: 'system、cron、user、uptime，多个用逗号分隔',
     },
     type: {
       description: '消息级别过滤，支持逗号分隔多值（如 info,error）',
@@ -92,7 +92,7 @@ import { GET } from '@/components/RequestTag';
     category: {
       description: '消息分类',
       type: 'string',
-      typeDescription: 'system、cron、user',
+      typeDescription: 'system、cron、user、uptime',
       required: true,
     },
     type: {

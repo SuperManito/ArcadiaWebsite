@@ -908,6 +908,7 @@ components:
         - system
         - cron
         - user
+        - uptime
       description: 消息分类
     MessageType:
       type: string

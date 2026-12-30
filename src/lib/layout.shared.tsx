@@ -10,8 +10,8 @@ import { BookOpen, Plug, Shapes, Terminal } from 'lucide-react'
 import React from 'react'
 
 export const releaseNotice = {
-  version: '1.3.0',
-  date: '2026-12-06',
+  version: '1.4.0',
+  date: '2026-12-30',
 }
 
 export const gitConfig = {

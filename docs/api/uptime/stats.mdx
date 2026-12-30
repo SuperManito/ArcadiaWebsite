@@ -1,0 +1,46 @@
+---
+title: 窗口统计
+---
+import { GET } from '@/components/RequestTag';
+
+<GET>/uptime/stats</GET>
+
+## 请求
+
+<TypeTable
+  type={{
+    id: {
+      description: '监控项唯一标识',
+      type: 'string',
+      required: true,
+    },
+    range: {
+      description: '时间窗口，非法值返回失败；24h 为滚动窗口基于检查明细实时聚合，7d 起按自然日起算读日聚合',
+      type: "string<'24h' | '7d' | '30d' | '90d' | '365d'>",
+      required: true,
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    availability: {
+      description: '窗口内可用率（百分比，保留两位小数），窗口内无检查为 null',
+      type: 'number | null',
+      required: true,
+    },
+    avg_latency: {
+      description: '窗口内平均耗时（毫秒，整数），仅统计成功检查，无成功检查为 null',
+      type: 'number | null',
+      required: true,
+    },
+    incident_count: {
+      description: '窗口内故障次数，进行中的故障也计入',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>

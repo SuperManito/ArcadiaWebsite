@@ -5,7 +5,6 @@ import EcosystemSection from './Ecosystem'
 import FeatureGrid from './FeatureGrid'
 import Footer from './Footer'
 import HeroSection from './Hero'
-import PreviewSection from './Preview'
 import ScrollFeaturesSection from './ScrollFeatures'
 import '../landing.css'
 
@@ -41,7 +40,6 @@ export default function HomePageContent() {
     <div className="flex flex-col min-h-screen bg-white dark:bg-neutral-950">
       <HeroSection />
       <ScrollFeaturesSection />
-      <PreviewSection />
       <EcosystemSection />
       <CliShowcase />
       <FeatureGrid />

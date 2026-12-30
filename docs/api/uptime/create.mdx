@@ -1,0 +1,110 @@
+---
+title: 创建监控项
+---
+import { POST } from '@/components/RequestTag';
+
+<POST>/uptime</POST>
+
+## 请求
+
+<TypeTable
+  type={{
+    name: {
+      description: '监控项名称，去首尾空格后非空、≤ 50 字符、全局唯一',
+      type: 'string',
+      required: true,
+    },
+    type: {
+      description: '检查类型',
+      type: "string<'http' | 'tcp' | 'ping'>",
+      required: true,
+    },
+    target: {
+      description: '目标地址，≤ 500 字符；http 需以 http:// 或 https:// 开头且含主机名，存储时归一化；tcp 与 ping 填主机名或 IP，不含端口',
+      type: 'string',
+      required: true,
+    },
+    config: {
+      description: '检查配置，可缺省按空对象处理，tcp 类型必须提供端口；对象或 JSON 串，按类型白名单清洗、未知键剔除，序列化后 ≤ 2000 字符；结构见下方 UptimeHttpConfig 或 UptimeTcpConfig，ping 无配置项',
+      type: 'object | string',
+    },
+    interval: {
+      description: '检查间隔（分钟）',
+      typeDescription: '整数，范围 1-1440',
+      type: 'number',
+      required: true,
+    },
+    fail_threshold: {
+      description: '连续失败 N 次判定宕机，整数 1 到 5',
+      type: 'number',
+      required: true,
+    },
+    notify: {
+      description: '宕机与恢复是否写入消息中心，缺省 1',
+      type: 'number<1 | 0>',
+      typeDescription: '1 开启，0 关闭',
+    },
+    alert_channels: {
+      description: '直推渠道，id 数组或逗号分隔字符串，自动去重；逐项必须存在，任一渠道不存在时返回失败；缺省或空=不直推',
+      type: 'number[] | string',
+    },
+    remark: {
+      description: '备注，去首尾空格后 ≤ 200 字符',
+      type: 'string',
+    },
+  }}
+/>
+
+- UptimeHttpConfig
+
+type 为 http 时的 config 结构，全部字段可缺省：
+
+<TypeTable
+  type={{
+    method: {
+      description: '请求方法，缺省 GET',
+      type: "string<'GET' | 'HEAD'>",
+    },
+    tls_verify: {
+      description: '是否校验 TLS 证书，缺省 true',
+      type: 'boolean',
+    },
+    accept_redirects: {
+      description: '是否跟随重定向，缺省 true',
+      type: 'boolean',
+    },
+    keyword: {
+      description: '关键字校验：响应内容包含该字符串才算成功，去首尾空格后截断至 100 字符，空串不校验',
+      type: 'string',
+    },
+  }}
+/>
+
+- UptimeTcpConfig
+
+type 为 tcp 时的 config 结构：
+
+<TypeTable
+  type={{
+    port: {
+      description: 'TCP 端口，必填整数，取值 1 到 65535',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+type 为 ping 时 config 无字段，传空对象即可，探测发送 4 个 ICMP 包，任一回应即判定成功，耗时取平均往返时间。
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '新建监控项唯一标识，创建即启用并排队立即检查',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>

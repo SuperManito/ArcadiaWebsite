@@ -17,18 +17,8 @@ import { GET } from '@/components/RequestTag';
   noRequiredMark={true}
   type={{
     current: {
-      description: '当前版本信息',
-      type: 'object',
-      required: true,
-    },
-    'current.versionTag': {
-      description: '版本号标签，null=未知（从未计算过或本地无匹配 tag），前端展示为“未知”',
-      type: 'string | null',
-      required: true,
-    },
-    'current.commit': {
-      description: 'commit 短哈希（本地 git 解析，取不到为 null）',
-      type: 'string | null',
+      description: '当前版本信息，结构见下方 UpdateVersionInfo',
+      type: 'UpdateVersionInfo',
       required: true,
     },
     lastCheckedAt: {
@@ -39,6 +29,24 @@ import { GET } from '@/components/RequestTag';
     updating: {
       description: '是否有更新任务正在执行（含后端重启后仍在运行的更新脚本）',
       type: 'boolean',
+      required: true,
+    },
+  }}
+/>
+
+- UpdateVersionInfo
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    versionTag: {
+      description: '版本号标签，null=未知（从未计算过或本地无匹配 tag），前端展示为“未知”',
+      type: 'string | null',
+      required: true,
+    },
+    commit: {
+      description: 'commit 短哈希（本地 git 解析，取不到为 null）',
+      type: 'string | null',
       required: true,
     },
   }}

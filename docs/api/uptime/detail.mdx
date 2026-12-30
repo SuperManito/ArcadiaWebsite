@@ -1,0 +1,204 @@
+---
+title: 监控项详情
+---
+import { GET } from '@/components/RequestTag';
+
+<GET>/uptime/detail</GET>
+
+## 请求
+
+<TypeTable
+  type={{
+    id: {
+      description: '监控项唯一标识',
+      type: 'string',
+      required: true,
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '唯一标识',
+      type: 'number',
+      required: true,
+    },
+    name: {
+      description: '监控项名称',
+      type: 'string',
+      required: true,
+    },
+    enabled: {
+      description: '启用状态',
+      type: 'number<1 | 0>',
+      typeDescription: '1 启用，0 停用',
+      required: true,
+    },
+    type: {
+      description: '检查类型',
+      type: "string<'http' | 'tcp' | 'ping'>",
+      required: true,
+    },
+    target: {
+      description: '目标地址，http 为完整 URL，tcp/ping 为主机名或 IP（tcp 端口在 config.port）',
+      type: 'string',
+      required: true,
+    },
+    interval: {
+      description: '检查间隔（分钟）',
+      type: 'number',
+      required: true,
+    },
+    fail_threshold: {
+      description: '连续失败 N 次判定宕机',
+      type: 'number',
+      required: true,
+    },
+    notify: {
+      description: '宕机与恢复是否写入消息中心',
+      type: 'number<1 | 0>',
+      typeDescription: '1 开启，0 关闭',
+      required: true,
+    },
+    alert_channel_ids: {
+      description: '直推渠道 id 数组',
+      type: 'number[]',
+      required: true,
+    },
+    remark: {
+      description: '备注',
+      type: 'string',
+      required: true,
+    },
+    last_check_time: {
+      description: '最近一次落库检查的发起时刻，从未检查过为 null',
+      type: 'string | null',
+      required: true,
+    },
+    current_status: {
+      description: '当前状态',
+      type: "string<'ok' | 'degraded' | 'down' | 'nodata' | 'paused'>",
+      typeDescription: 'ok 正常，degraded 部分失败，down 宕机，nodata 暂无数据，paused 已停用',
+      required: true,
+    },
+    last_latency: {
+      description: '最近一次检查耗时（毫秒），无数据为 null',
+      type: 'number | null',
+      required: true,
+    },
+    availability_30d: {
+      description: '近 30 天可用率（百分比，保留两位小数），无数据为 null',
+      type: 'number | null',
+      required: true,
+    },
+    config: {
+      description: '检查配置，JSON 对象串，结构由 type 决定，见下方 UptimeHttpConfig 与 UptimeTcpConfig，ping 无配置项恒为空对象',
+      type: 'string',
+      required: true,
+    },
+    streak_reset_time: {
+      description: '连续失败计数起点，之前的明细不参与宕机判定，未重置为 null',
+      type: 'string | null',
+      required: true,
+    },
+    next_check_time: {
+      description: '下次应检查时刻，null 表示已排队立即检查',
+      type: 'string | null',
+      required: true,
+    },
+    create_time: {
+      description: '创建时间',
+      type: 'string',
+      required: true,
+    },
+    update_time: {
+      description: '更新时间',
+      type: 'string',
+      required: true,
+    },
+    open_incident: {
+      description: '进行中故障摘要，无进行中故障为 null，结构见下方 UptimeOpenIncident',
+      type: 'UptimeOpenIncident | null',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeOpenIncident
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '故障唯一标识',
+      type: 'number',
+      required: true,
+    },
+    start_time: {
+      description: '故障开始时刻',
+      type: 'string',
+      required: true,
+    },
+    reason: {
+      description: '触发时首个失败的失败原因',
+      type: 'string',
+      required: true,
+    },
+    checks: {
+      description: '累计失败次数',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeHttpConfig
+
+http 类型的 config 反序列化结构：
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    method: {
+      description: '请求方法',
+      type: "string<'GET' | 'HEAD'>",
+      required: true,
+    },
+    tls_verify: {
+      description: '是否校验 TLS 证书',
+      type: 'boolean',
+      required: true,
+    },
+    accept_redirects: {
+      description: '是否跟随重定向',
+      type: 'boolean',
+      required: true,
+    },
+    keyword: {
+      description: '关键字校验：响应内容包含该字符串才算成功，空串不校验',
+      type: 'string',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeTcpConfig
+
+tcp 类型的 config 反序列化结构：
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    port: {
+      description: 'TCP 端口',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+ping 类型的 config 无字段，反序列化恒为空对象。

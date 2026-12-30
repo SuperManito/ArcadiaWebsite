@@ -1,0 +1,77 @@
+---
+title: 状态条
+---
+import { GET } from '@/components/RequestTag';
+
+<GET>/uptime/statusBar</GET>
+
+## 请求
+
+<TypeTable
+  type={{
+    ids: {
+      description: '监控项 id 逗号串，非法值与非正整数项被剔除、自动去重，有效数量上限 200，全为无效时返回失败',
+      type: 'string',
+      required: true,
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    bars: {
+      description: '状态条数组，每个请求 id 一条，与去重后的请求顺序一致，不存在或从未检查过的监控项分段为空，元素结构见下方 UptimeBar',
+      type: 'UptimeBar[]',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeBar
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    monitor_id: {
+      description: '监控项唯一标识',
+      type: 'number',
+      required: true,
+    },
+    segments: {
+      description: '分段数组，每段对应一次检查，按检查时间升序、最多 100 项，最后一次检查在末尾，从未检查过时为空数组，元素结构见下方 UptimeSegment',
+      type: 'UptimeSegment[]',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeSegment
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '检查时刻，跨请求稳定，可用作元素 key',
+      type: 'string',
+      required: true,
+    },
+    label: {
+      description: '悬浮显示的检查时间文本，格式 M/D HH:mm，按系统时区',
+      type: 'string',
+      required: true,
+    },
+    status: {
+      description: '分段状态，检查成功为 ok，失败为 down',
+      type: "string<'ok' | 'down'>",
+      required: true,
+    },
+    description: {
+      description: '悬浮说明文本：成功为 耗时 N ms；失败按错误信息、HTTP 状态码、检查失败的顺序取第一个可用值',
+      type: 'string',
+      required: true,
+    },
+  }}
+/>

@@ -1,0 +1,353 @@
+---
+title: 数据关系模型
+---
+
+<Callout>
+  此部分与 API 紧密相连，如果你无法理解项目应用程序设计那么请谨慎操作，建议先了解前端实现或直接使用 OpenAPI
+</Callout>
+
+数据库对于该功能设计了四个数据表 `uptimeMonitor` `uptimeCheck` `uptimeDaily` `uptimeIncident`，分别代表监控项、检查明细、日聚合与故障事件
+
+```prisma
+model uptimeMonitor {
+  id                Int       @id @default(autoincrement())
+  name              String
+  enabled           Int       @default(1)
+  type              String
+  target            String
+  config            String    @default("{}")
+  interval          Int       @default(5)
+  fail_threshold    Int       @default(2)
+  notify            Int       @default(1)
+  alert_channels    String    @default("")
+  remark            String    @default("")
+  next_check_time   DateTime?
+  streak_reset_time DateTime?
+  create_time       DateTime  @default(now())
+  update_time       DateTime  @default(now()) @updatedAt
+}
+
+model uptimeCheck {
+  id          Int      @id @default(autoincrement())
+  monitor_id  Int
+  check_time  DateTime
+  ok          Int
+  latency     Int
+  status_code Int      @default(0)
+  error       String   @default("")
+}
+
+model uptimeDaily {
+  id          Int      @id @default(autoincrement())
+  monitor_id  Int
+  day         DateTime
+  total       Int      @default(0)
+  failed      Int      @default(0)
+  latency_sum Int      @default(0)
+  success     Int      @default(0)
+
+  @@unique([monitor_id, day])
+}
+
+model uptimeIncident {
+  id                  Int       @id @default(autoincrement())
+  monitor_id          Int
+  start_time          DateTime
+  end_time            DateTime?
+  reason              String    @default("")
+  checks              Int       @default(1)
+  end_reason          String    @default("")
+  down_notified_at    DateTime?
+  recover_notified_at DateTime?
+}
+```
+
+- `uptimeMonitor` 表
+
+    存储监控项本体：目标地址、检查参数与告警开关。表中不存状态列，`current_status` 由检查明细与故障事件实时派生
+
+- `uptimeCheck` 表
+
+    每次探测写入一行明细，是短窗口时间轴与故障归因的事实源，每个监控项保留最近 1000 条且至少最近 2 天，超出的旧数据由定时清理删除
+
+- `uptimeDaily` 表
+
+    每监控项每天一行，检查落库同事务累加，长窗口统计与时间轴直接读取聚合值，保留最近 400 天，更早的由定时清理删除
+
+- `uptimeIncident` 表
+
+    宕机事件生命周期记录：`end_time` 为 `null` 即进行中，恢复 / 停用 / 改目标时关闭并写入 `end_reason`
+
+<Callout type="idea" title="总结">
+  `uptimeMonitor` 定义检查什么；`uptimeCheck` 逐次记录结果；`uptimeDaily` 为按天聚合的加速层；`uptimeIncident` 记录每次宕机的起止。四表以 `monitor_id` 关联监控项。
+</Callout>
+
+## 工作原理
+
+监测检查由每分钟调度驱动，新建、启用或改配置时会立即补跑一次检查，探测结果落库后进入宕机状态机，整体流程如下：
+
+<Mermaid
+  chart="
+graph TD
+  A[initUptime 注册分钟 tick] --> B[isDue 分钟槽判定]
+  B --> C[probeUptime 探测]
+  C --> D[recordCheck 事务落库]
+  D --> E[applyCheckOutcome 状态跃迁]
+  E --> F{连续失败达到 fail_threshold}
+  F -->|是| G[开档 uptimeIncident]
+  F -->|成功且有进行中故障| H[关闭故障 recovered]
+  G --> I[applyMonitorEvent 缓冲派发]
+  H --> I
+  I --> J[消息中心 + 直推渠道]"
+/>
+
+### 流程说明
+
+| 阶段 | 说明 |
+|------|------|
+| initUptime | 服务启动时注册每分钟 tick，多进程部署时仅主实例注册，防止双份探测 |
+| triggerMonitorChecks | 新建、启用、改目标或改配置后立即排队一次检查，不等下一个分钟槽；与 tick 共用去重与全局并发闸门 |
+| isDue | 按分钟槽判定是否到点，避免 tick 抖动使实际间隔随机加一分钟 |
+| probeUptime | 执行 http、tcp 或 ping 探测，产出成功标记、耗时、状态码与归一化失败原因 |
+| recordCheck | 检查明细与日聚合同事务写入，监控项已删除、停用或改目标在途的过期结果整条丢弃 |
+| applyCheckOutcome | 失败时从明细回溯连续失败链，达到 fail_threshold 开档故障；成功时关闭进行中故障；状态翻转时推送 `uptime:status`，详见 [监控项状态推送](/docs/api/websocket/uptime) |
+| applyMonitorEvent | 宕机与恢复事件先进内存缓冲，静默期后合并派发，断网风暴只会各发一条通知 |
+| compensateUptimeNotifications | 每个 tick 补发扫描，进程崩溃丢失的事件在恢复后重发 |
+
+## 具体字段说明
+
+### uptimeMonitor 表字段
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '唯一标识',
+      type: 'number',
+    },
+    name: {
+      description: '监控项名称，业务层保证唯一',
+      type: 'string',
+    },
+    enabled: {
+      description: '状态',
+      typeDescription: '1 启用，0 停用',
+      type: 'number<0 | 1>',
+    },
+    type: {
+      description: '检查类型',
+      typeDescription: 'http、tcp 或 ping',
+      type: "string<'http' | 'tcp' | 'ping'>",
+    },
+    target: {
+      description: '目标地址，http 为完整 URL，tcp/ping 为主机名或 IP（不含端口）',
+      type: 'string',
+    },
+    config: {
+      description: '类型专属参数的 JSON 对象串，结构见下方 config 类型',
+      type: 'string',
+    },
+    interval: {
+      description: '检查间隔（分钟）',
+      type: 'number',
+    },
+    fail_threshold: {
+      description: '连续失败 N 次判定宕机',
+      type: 'number',
+    },
+    notify: {
+      description: '宕机与恢复是否写入消息中心',
+      typeDescription: '1 开启，0 关闭',
+      type: 'number<0 | 1>',
+    },
+    alert_channels: {
+      description: '直推渠道 id 逗号串',
+      type: 'string',
+    },
+    remark: {
+      description: '备注',
+      type: 'string',
+    },
+    next_check_time: {
+      description: '下次应检查的分钟槽，null 表示立即检查',
+      type: 'string | null',
+    },
+    streak_reset_time: {
+      description: '连续失败计数起点，启用与改目标时重置，之前的明细不再参与宕机判定',
+      type: 'string | null',
+    },
+    create_time: {
+      description: '创建时间',
+      type: 'string',
+    },
+    update_time: {
+      description: '更新时间',
+      type: 'string',
+    },
+  }}
+/>
+
+### config 类型
+
+config 落库为 JSON 串，接口出入参为对象形态，字段随检查类型不同，取值约束见创建接口：
+
+- UptimeHttpConfig
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    method: {
+      description: '请求方法',
+      typeDescription: 'GET 或 HEAD，缺省 GET',
+      type: "string<'GET' | 'HEAD'>",
+    },
+    tls_verify: {
+      description: '是否校验 TLS 证书',
+      typeDescription: '布尔，缺省 true',
+      type: 'boolean',
+    },
+    accept_redirects: {
+      description: '是否跟随重定向',
+      typeDescription: '布尔，缺省 true',
+      type: 'boolean',
+    },
+    keyword: {
+      description: '关键字校验：响应内容包含该字符串才算成功，空串不校验',
+      type: 'string',
+    },
+  }}
+/>
+
+- UptimeTcpConfig
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    port: {
+      description: 'TCP 端口',
+      type: 'number',
+    },
+  }}
+/>
+
+- UptimePingConfig
+
+ping 类型无配置项，恒为空对象；探测发送 4 个 ICMP 包，任一回应即判定成功，耗时取平均往返时间。
+
+### uptimeCheck 表字段
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '唯一标识',
+      type: 'number',
+    },
+    monitor_id: {
+      description: '所属监控项唯一标识',
+      type: 'number',
+    },
+    check_time: {
+      description: '探测发起时刻（非完成时刻），窗口统计按此归日',
+      type: 'string',
+    },
+    ok: {
+      description: '探测结果',
+      typeDescription: '1 成功，0 失败',
+      type: 'number<0 | 1>',
+    },
+    latency: {
+      description: '耗时（毫秒），失败记到超时点为止',
+      type: 'number',
+    },
+    status_code: {
+      description: 'HTTP 最终响应码，tcp/ping、失败或网络层错误为 0',
+      type: 'number',
+    },
+    error: {
+      description: '归一化失败原因',
+      type: 'string',
+    },
+  }}
+/>
+
+### uptimeDaily 表字段
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '唯一标识',
+      type: 'number',
+    },
+    monitor_id: {
+      description: '所属监控项唯一标识',
+      type: 'number',
+    },
+    day: {
+      description: '系统时区本地日零点对应的 UTC 瞬间',
+      type: 'string',
+    },
+    total: {
+      description: '当日检查总次数',
+      type: 'number',
+    },
+    failed: {
+      description: '当日失败次数',
+      type: 'number',
+    },
+    latency_sum: {
+      description: '仅成功检查的耗时总和，均值以 success 为分母',
+      type: 'number',
+    },
+    success: {
+      description: '当日成功次数',
+      type: 'number',
+    },
+  }}
+/>
+
+### uptimeIncident 表字段
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '唯一标识',
+      type: 'number',
+    },
+    monitor_id: {
+      description: '所属监控项唯一标识',
+      type: 'number',
+    },
+    start_time: {
+      description: '故障开始时刻，回溯到连续失败链首个失败检查的 check_time',
+      type: 'string',
+    },
+    end_time: {
+      description: '故障结束时刻，null 表示进行中',
+      type: 'string | null',
+    },
+    reason: {
+      description: '触发时首个失败的 error',
+      type: 'string',
+    },
+    checks: {
+      description: '累计失败次数，开档写入已失败链长度，恢复后冻结',
+      type: 'number',
+    },
+    end_reason: {
+      description: '故障结束原因',
+      typeDescription: 'recovered 恢复，paused 停用，reconfigured 改目标，空串表示进行中',
+      type: 'string',
+    },
+    down_notified_at: {
+      description: '宕机事件派发完成时刻，null 表示尚未派发',
+      type: 'string | null',
+    },
+    recover_notified_at: {
+      description: '恢复事件派发完成时刻，null 表示尚未派发',
+      type: 'string | null',
+    },
+  }}
+/>

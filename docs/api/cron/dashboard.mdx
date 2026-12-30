@@ -103,81 +103,49 @@ import { GET } from '@/components/RequestTag';
   noRequiredMark={true}
   type={{
     trend: {
-      description: '任务执行趋势数据数组',
-      type: 'array',
+      description: '任务执行趋势数据数组，结构见下方 CronTrendItem',
+      type: 'CronTrendItem[]',
       required: true,
     },
-    'trend[].timestamp': {
+    durationRanking: {
+      description: '耗时排行数据，结构见下方 CronDurationRanking',
+      type: 'CronDurationRanking',
+      required: true,
+    },
+  }}
+/>
+
+- CronTrendItem
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    timestamp: {
       description: '执行时间戳',
       type: 'number',
       required: true,
     },
-    'trend[].taskId': {
+    taskId: {
       description: '任务ID',
       type: 'number',
       required: true,
     },
-    'trend[].taskName': {
+    taskName: {
       description: '任务名称',
       type: 'string',
       required: true,
     },
-    'trend[].taskType': {
+    taskType: {
       description: '任务类型',
       type: "string<'system' | 'user'>",
       required: true,
     },
-    'trend[].duration': {
+    duration: {
       description: '运行时长，单位毫秒',
       type: 'number',
       required: true,
     },
-    'trend[].success': {
-      description: '运行结果（是否成功）',
-      type: 'boolean',
-      required: true,
-    },
-    durationRanking: {
-      description: '耗时排行数据',
-      type: 'object',
-      required: true,
-    },
-    'durationRanking.longest': {
-      description: '最长耗时 Top 5（按 duration 降序）',
-      type: 'array',
-      required: true,
-    },
-    'durationRanking.shortest': {
-      description: '最短耗时 Top 5（按 duration 升序）',
-      type: 'array',
-      required: true,
-    },
-    'durationRanking.longest[].taskId': {
-      description: '任务ID',
-      type: 'number',
-      required: true,
-    },
-    'durationRanking.longest[].taskName': {
-      description: '任务名称',
-      type: 'string',
-      required: true,
-    },
-    'durationRanking.longest[].taskType': {
-      description: '任务类型',
-      type: "string<'system' | 'user'>",
-      required: true,
-    },
-    'durationRanking.longest[].execTimestamp': {
-      description: '执行时间戳（13位毫秒）',
-      type: 'number',
-      required: true,
-    },
-    'durationRanking.longest[].duration': {
-      description: '运行时长，单位毫秒',
-      type: 'number',
-      required: true,
-    },
-    'durationRanking.longest[].success': {
+    success: {
       description: '运行结果（是否成功）',
       type: 'boolean',
       required: true,
@@ -185,7 +153,61 @@ import { GET } from '@/components/RequestTag';
   }}
 />
 
-> `durationRanking.shortest[]` 的字段结构与 `durationRanking.longest[]` 完全一致。
+- CronDurationRanking
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    longest: {
+      description: '最长耗时 Top 5（按 duration 降序），结构见下方 CronDurationRankItem',
+      type: 'CronDurationRankItem[]',
+      required: true,
+    },
+    shortest: {
+      description: '最短耗时 Top 5（按 duration 升序），结构见下方 CronDurationRankItem',
+      type: 'CronDurationRankItem[]',
+      required: true,
+    },
+  }}
+/>
+
+- CronDurationRankItem
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    taskId: {
+      description: '任务ID',
+      type: 'number',
+      required: true,
+    },
+    taskName: {
+      description: '任务名称',
+      type: 'string',
+      required: true,
+    },
+    taskType: {
+      description: '任务类型',
+      type: "string<'system' | 'user'>",
+      required: true,
+    },
+    execTimestamp: {
+      description: '执行时间戳（13位毫秒）',
+      type: 'number',
+      required: true,
+    },
+    duration: {
+      description: '运行时长，单位毫秒',
+      type: 'number',
+      required: true,
+    },
+    success: {
+      description: '运行结果（是否成功）',
+      type: 'boolean',
+      required: true,
+    },
+  }}
+/>
 
 ```json title="示例"
 {

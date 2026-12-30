@@ -1,0 +1,19 @@
+---
+title: 监控项状态推送
+---
+
+<Callout icon={false}>
+事件：`uptime:status`  
+方向：服务端 → 客户端
+</Callout>
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    monitorId: {
+      description: '监控项 ID',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>

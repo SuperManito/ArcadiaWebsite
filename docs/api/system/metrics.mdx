@@ -1,0 +1,131 @@
+---
+title: 系统资源指标
+---
+import { GET } from '@/components/RequestTag';
+
+<GET>/system/metrics</GET>
+
+## 请求
+
+无参数
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    status: {
+      description: '采样器状态',
+      type: "string<'unsupported' | 'warming' | 'ok' | 'error'>",
+      typeDescription: 'unsupported 运行环境非 Linux、非主实例或采样器未启动；warming 采样器已启动但 CPU 与内存两条序列未同时有数据点；ok 两源最近一轮采样均成功且序列均有数据点；error CPU 或内存任一源最近一轮采样失败（读取异常或解析失败），序列字段仍返回失败前的旧窗口数据',
+      required: true,
+    },
+    server_time: {
+      description: '本次响应的服务端毫秒时间戳',
+      type: 'number',
+      required: true,
+    },
+    interval_ms: {
+      description: '采样间隔，单位毫秒，当前固定为 5000',
+      type: 'number',
+      required: true,
+    },
+    capacity: {
+      description: '滚动窗口容量（最大点数），当前固定为 120；超出后丢弃最旧样本，窗口仅存于内存，服务重启后从零开始累积',
+      type: 'number',
+      required: true,
+    },
+    core_count: {
+      description: 'CPU 核心数',
+      type: 'number',
+      required: true,
+    },
+    sampled_at: {
+      description: 'CPU 与内存序列各自最后样本时间戳中较旧的一个，仅单源有样本时取现有源，代表两条序列同时可信的新鲜度水位；无任何样本时为 null',
+      type: 'number | null',
+      required: true,
+    },
+    loadavg: {
+      description: '1、5、15 分钟平均负载，各保留两位小数；采样器未启动时为 null',
+      type: 'number[] | null',
+      required: true,
+    },
+    cpu: {
+      description: 'CPU 指标数据，结构见下方 CpuMetrics',
+      type: 'CpuMetrics',
+      required: true,
+    },
+    memory: {
+      description: '内存指标数据，结构见下方 MemoryMetrics',
+      type: 'MemoryMetrics',
+      required: true,
+    },
+  }}
+/>
+
+- CpuMetrics
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    series: {
+      description: 'CPU 使用率样本序列，按时间升序；首轮采样仅建立差值基线，故序列从第二轮起出现数据点',
+      type: 'CpuMetricPoint[]',
+      required: true,
+    },
+  }}
+/>
+
+- CpuMetricPoint
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    timestamp: {
+      description: '采样毫秒时间戳',
+      type: 'number',
+      required: true,
+    },
+    percent: {
+      description: '该采样区间内的 CPU 使用率百分比（0-100），为相邻两次采样间的平均值',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+- MemoryMetrics
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    total_bytes: {
+      description: '内存总量，单位字节；读取失败时为 null',
+      type: 'number | null',
+      required: true,
+    },
+    series: {
+      description: '内存使用量样本序列，按时间升序',
+      type: 'MemoryMetricPoint[]',
+      required: true,
+    },
+  }}
+/>
+
+- MemoryMetricPoint
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    timestamp: {
+      description: '采样毫秒时间戳',
+      type: 'number',
+      required: true,
+    },
+    used_bytes: {
+      description: '该时刻已用内存，单位字节，等于总量减可用量',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>

@@ -42,7 +42,7 @@ model notificationChannel {
       required: true,
     },
     server: {
-      description: '自建服务端地址，默认 `https://api.day.app`',
+      description: '自建服务端地址，默认 https://api.day.app',
       type: 'string',
     },
     url: {
@@ -282,7 +282,7 @@ model notificationChannel {
       type: 'string',
     },
     serverUrl: {
-      description: 'Bot API 服务地址，默认 `https://api.telegram.org`',
+      description: 'Bot API 服务地址，默认 https://api.telegram.org',
       type: 'string',
     },
     sendSilently: {
@@ -307,11 +307,11 @@ model notificationChannel {
       required: true,
     },
     method: {
-      description: '请求方法，缺省 `POST`',
+      description: '请求方法，缺省 POST',
       type: "string<'POST' | 'GET' | 'PUT'>",
     },
     contentType: {
-      description: '请求体格式，缺省 `json`',
+      description: '请求体格式，缺省 json',
       type: "string<'json' | 'form'>",
     },
     headers: {
@@ -319,7 +319,7 @@ model notificationChannel {
       type: 'string',
     },
     body: {
-      description: '请求体模板，占位符 `{{title}}`、`{{content}}`',
+      description: '请求体模板，占位符 {{title}}、{{content}}',
       type: 'string',
     },
   }}
@@ -350,7 +350,7 @@ model notificationChannel {
       type: 'string',
     },
     toUser: {
-      description: '接收成员 userid 列表，`@all` 表示全体成员',
+      description: '接收成员 userid 列表，@all 表示全体成员',
       type: 'string[]',
       required: true,
     },
@@ -423,15 +423,15 @@ model notificationChannel {
 <TypeTable
   type={{
     footer: {
-      description: '自定义通知尾，非空时追加到通知正文末尾（与正文空一行分隔），支持占位符 `{{time}}`（推送时间）与 `\\n` 换行，全部渠道生效',
+      description: '自定义通知尾，非空时追加到通知正文末尾（与正文空一行分隔），支持占位符 {{time}}（推送时间）与 \\n 换行，全部渠道生效',
       type: 'string',
     },
     proxy: {
-      description: 'HTTP 代理地址，格式 `host:port` 或 `http://host:port`（协议可省略，默认 `http`），仅 HTTP 类渠道生效（`apprise` 走 CLI 不适用）。不填则直连',
+      description: 'HTTP 代理地址，格式 host:port 或 http://host:port（协议可省略，默认 http），仅 HTTP 类渠道生效（apprise 走 CLI 不适用）。不填则直连',
       type: 'string',
     },
     messageTemplate: {
-      description: '消息模板，占位符 `{{title}}`、`{{content}}`、`{{time}}`（推送时间），换行用 `\\n`；全部渠道生效，渲染结果覆盖通知正文、原标题保留。不填则按渠道默认方式展示标题与正文，渲染后为空则跳过该渠道推送（不视为失败）',
+      description: '消息模板，占位符 {{title}}、{{content}}、{{time}}（推送时间），换行用 \\n；全部渠道生效，渲染结果覆盖通知正文、原标题保留。不填则按渠道默认方式展示标题与正文，渲染后为空则跳过该渠道推送（不视为失败）',
       type: 'string',
     },
   }}

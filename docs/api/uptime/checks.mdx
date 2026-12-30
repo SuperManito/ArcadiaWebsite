@@ -1,0 +1,95 @@
+---
+title: 检查明细分页
+---
+import { GET } from '@/components/RequestTag';
+
+<GET>/uptime/checks</GET>
+
+## 请求
+
+<TypeTable
+  type={{
+    id: {
+      description: '监控项唯一标识',
+      type: 'string',
+      required: true,
+    },
+    page: {
+      description: '指定页数',
+      type: 'string',
+      default: 1,
+    },
+    size: {
+      description: '指定分页大小数量',
+      type: 'string',
+      default: 20,
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    data: {
+      description: '检查明细列表，按 check_time 降序，仅含该监控项保留窗口内的明细（每监控项最近 1000 条且至少最近 2 天）',
+      type: 'UptimeCheckItem[]',
+      required: true,
+    },
+    page: {
+      description: '当前页码',
+      type: 'number',
+      required: true,
+    },
+    size: {
+      description: '每页数据量',
+      type: 'number',
+      required: true,
+    },
+    total: {
+      description: '数据总量',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeCheckItem
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '唯一标识',
+      type: 'number',
+      required: true,
+    },
+    check_time: {
+      description: '探测发起时刻',
+      type: 'string',
+      required: true,
+    },
+    ok: {
+      description: '探测结果',
+      type: 'number<1 | 0>',
+      typeDescription: '1 成功，0 失败',
+      required: true,
+    },
+    latency: {
+      description: '耗时（毫秒），失败记到超时点为止',
+      type: 'number',
+      required: true,
+    },
+    status_code: {
+      description: 'HTTP 最终响应码，tcp/ping、失败或网络层错误为 0',
+      type: 'number',
+      required: true,
+    },
+    error: {
+      description: '归一化失败原因，成功时为空串',
+      type: 'string',
+      required: true,
+    },
+  }}
+/>

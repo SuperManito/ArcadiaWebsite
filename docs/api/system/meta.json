@@ -1,0 +1,7 @@
+{
+  "title": "System 系统监控",
+  "icon": "ChartLine",
+  "pages": [
+    "metrics"
+  ]
+}

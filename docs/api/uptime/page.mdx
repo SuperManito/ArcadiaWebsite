@@ -1,0 +1,149 @@
+---
+title: 分页查询
+---
+import { GET } from '@/components/RequestTag';
+
+<GET>/uptime</GET>
+
+## 请求
+
+<TypeTable
+  type={{
+    page: {
+      description: '指定页数',
+      type: 'string',
+      default: 1,
+    },
+    size: {
+      description: '指定分页大小数量',
+      type: 'string',
+      default: 20,
+    },
+    keyword: {
+      description: '名称或目标地址模糊搜索，任一命中即返回',
+      type: 'string',
+    },
+    type: {
+      description: '检查类型过滤',
+      type: "string<'http' | 'tcp' | 'ping'>",
+    },
+    enabled: {
+      description: '启用状态过滤',
+      type: "string<'0' | '1'>",
+      typeDescription: '1 启用，0 停用',
+    },
+    status: {
+      description: '派生状态过滤，非法值报错',
+      type: "string<'ok' | 'degraded' | 'down' | 'nodata' | 'paused'>",
+      typeDescription: 'ok 正常，degraded 部分失败，down 宕机，nodata 暂无数据，paused 已停用',
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    data: {
+      description: '监控项列表，按 id 升序',
+      type: 'UptimeMonitorItem[]',
+      required: true,
+    },
+    page: {
+      description: '当前页码',
+      type: 'number',
+      required: true,
+    },
+    size: {
+      description: '每页数据量',
+      type: 'number',
+      required: true,
+    },
+    total: {
+      description: '数据总量',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeMonitorItem
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '唯一标识',
+      type: 'number',
+      required: true,
+    },
+    name: {
+      description: '监控项名称',
+      type: 'string',
+      required: true,
+    },
+    enabled: {
+      description: '启用状态',
+      type: 'number<1 | 0>',
+      typeDescription: '1 启用，0 停用',
+      required: true,
+    },
+    type: {
+      description: '检查类型',
+      type: "string<'http' | 'tcp' | 'ping'>",
+      required: true,
+    },
+    target: {
+      description: '目标地址，http 为完整 URL，tcp/ping 为主机名或 IP（tcp 端口在检查配置内）',
+      type: 'string',
+      required: true,
+    },
+    interval: {
+      description: '检查间隔（分钟）',
+      type: 'number',
+      required: true,
+    },
+    fail_threshold: {
+      description: '连续失败 N 次判定宕机',
+      type: 'number',
+      required: true,
+    },
+    notify: {
+      description: '宕机与恢复是否写入消息中心',
+      type: 'number<1 | 0>',
+      typeDescription: '1 开启，0 关闭',
+      required: true,
+    },
+    alert_channel_ids: {
+      description: '直推渠道 id 数组',
+      type: 'number[]',
+      required: true,
+    },
+    remark: {
+      description: '备注',
+      type: 'string',
+      required: true,
+    },
+    last_check_time: {
+      description: '最近一次落库检查的发起时刻；从未检查过为 null',
+      type: 'string | null',
+      required: true,
+    },
+    current_status: {
+      description: '当前状态，由进行中故障与最近检查派生：停用为 paused；启用但无有效数据或数据陈旧为 nodata；有进行中故障为 down；最近一次失败但连续失败未达阈值为 degraded；其余为 ok',
+      type: "string<'ok' | 'degraded' | 'down' | 'nodata' | 'paused'>",
+      required: true,
+    },
+    last_latency: {
+      description: '最近一次检查耗时（毫秒），无数据为 null',
+      type: 'number | null',
+      required: true,
+    },
+    availability_30d: {
+      description: '近 30 天可用率（百分比，保留两位小数），无数据为 null',
+      type: 'number | null',
+      required: true,
+    },
+  }}
+/>

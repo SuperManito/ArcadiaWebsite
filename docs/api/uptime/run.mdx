@@ -1,0 +1,46 @@
+---
+title: 立即检测
+---
+import { POST } from '@/components/RequestTag';
+
+<POST>/uptime/run</POST>
+
+## 请求
+
+<TypeTable
+  type={{
+    id: {
+      description: '监控项唯一标识，不存在或已停用时返回失败',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    ok: {
+      description: '本次检测是否成功，结果写入检查明细、计入日聚合并驱动宕机状态机，不改动下次检查时间；探测失败也按成功响应返回',
+      type: 'boolean',
+      required: true,
+    },
+    latency: {
+      description: '本次探测耗时（毫秒），失败记到超时点为止',
+      type: 'number',
+      required: true,
+    },
+    status_code: {
+      description: 'HTTP 最终响应码，tcp/ping、失败或网络层错误为 0',
+      type: 'number',
+      required: true,
+    },
+    error: {
+      description: '归一化失败原因，成功时为空串',
+      type: 'string',
+      required: true,
+    },
+  }}
+/>

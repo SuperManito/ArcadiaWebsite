@@ -1,0 +1,109 @@
+---
+title: 试测探测
+---
+import { POST } from '@/components/RequestTag';
+
+<POST>/uptime/test</POST>
+
+## 请求
+
+<TypeTable
+  type={{
+    probe: {
+      description: '探测参数，字段名与创建接口一致，只校验 type、target、config 三项，结构见下方 UptimeProbe',
+      type: 'UptimeProbe',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeProbe
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    type: {
+      description: '检查类型',
+      type: "string<'http' | 'tcp' | 'ping'>",
+      required: true,
+    },
+    target: {
+      description: '目标地址，≤ 500 字符；http 需以 http:// 或 https:// 开头且含主机名；tcp 与 ping 填主机名或 IP，不含端口',
+      type: 'string',
+      required: true,
+    },
+    config: {
+      description: '检查配置，可缺省按空对象处理，tcp 类型必须提供端口；对象或 JSON 串，按类型白名单清洗；结构见下方 UptimeHttpConfig 或 UptimeTcpConfig，ping 无配置项',
+      type: 'object | string',
+    },
+  }}
+/>
+
+- UptimeHttpConfig
+
+type 为 http 时的 config 结构，全部字段可缺省：
+
+<TypeTable
+  type={{
+    method: {
+      description: '请求方法，缺省 GET',
+      type: "string<'GET' | 'HEAD'>",
+    },
+    tls_verify: {
+      description: '是否校验 TLS 证书，缺省 true',
+      type: 'boolean',
+    },
+    accept_redirects: {
+      description: '是否跟随重定向，缺省 true',
+      type: 'boolean',
+    },
+    keyword: {
+      description: '关键字校验：响应内容包含该字符串才算成功，去首尾空格后截断至 100 字符，空串不校验',
+      type: 'string',
+    },
+  }}
+/>
+
+- UptimeTcpConfig
+
+type 为 tcp 时的 config 结构：
+
+<TypeTable
+  type={{
+    port: {
+      description: 'TCP 端口，必填整数，取值 1 到 65535',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+type 为 ping 时 config 无字段，传空对象即可，探测发送 4 个 ICMP 包，任一回应即判定成功，耗时取平均往返时间。
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    ok: {
+      description: '本次探测是否成功，探测不落库、不影响任何监控项，探测失败也按成功响应返回',
+      type: 'boolean',
+      required: true,
+    },
+    latency: {
+      description: '本次探测耗时（毫秒），失败记到超时点为止',
+      type: 'number',
+      required: true,
+    },
+    status_code: {
+      description: 'HTTP 最终响应码，tcp/ping、失败或网络层错误为 0',
+      type: 'number',
+      required: true,
+    },
+    error: {
+      description: '归一化失败原因，成功时为空串',
+      type: 'string',
+      required: true,
+    },
+  }}
+/>

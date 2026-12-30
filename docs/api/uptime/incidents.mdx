@@ -1,0 +1,100 @@
+---
+title: 故障记录分页
+---
+import { GET } from '@/components/RequestTag';
+
+<GET>/uptime/incidents</GET>
+
+## 请求
+
+<TypeTable
+  type={{
+    id: {
+      description: '监控项唯一标识',
+      type: 'string',
+      required: true,
+    },
+    page: {
+      description: '指定页数',
+      type: 'string',
+      default: 1,
+    },
+    size: {
+      description: '指定分页大小数量',
+      type: 'string',
+      default: 20,
+    },
+  }}
+/>
+
+## 响应
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    data: {
+      description: '故障事件列表，按 start_time 降序，含进行中故障',
+      type: 'UptimeIncidentItem[]',
+      required: true,
+    },
+    page: {
+      description: '当前页码',
+      type: 'number',
+      required: true,
+    },
+    size: {
+      description: '每页数据量',
+      type: 'number',
+      required: true,
+    },
+    total: {
+      description: '数据总量',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
+
+- UptimeIncidentItem
+
+<TypeTable
+  noRequiredMark={true}
+  type={{
+    id: {
+      description: '故障唯一标识',
+      type: 'number',
+      required: true,
+    },
+    start_time: {
+      description: '故障开始时刻，回溯到连续失败链首个失败检查',
+      type: 'string',
+      required: true,
+    },
+    end_time: {
+      description: '故障结束时刻，null 表示进行中',
+      type: 'string | null',
+      required: true,
+    },
+    end_reason: {
+      description: '故障结束原因',
+      type: "string<'recovered' | 'paused' | 'reconfigured' | ''>",
+      typeDescription: 'recovered 恢复，paused 停用，reconfigured 改目标，空串表示进行中',
+      required: true,
+    },
+    duration_ms: {
+      description: '故障持续时长（毫秒），进行中的按当前时刻计算',
+      type: 'number',
+      required: true,
+    },
+    reason: {
+      description: '触发时首个失败的失败原因',
+      type: 'string',
+      required: true,
+    },
+    checks: {
+      description: '累计失败次数，恢复后冻结',
+      type: 'number',
+      required: true,
+    },
+  }}
+/>
