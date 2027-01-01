@@ -10,17 +10,13 @@ import '../landing.css'
 
 export default function HomePageContent() {
   useEffect(() => {
-    // The landing page is permanently dark, but the root element keeps the
-    // default light color-scheme. Align it so scrollbars and overscroll
-    // bounce render dark instead of flashing white while scrolling.
+    // The canvas background ignores inner containers, so the overscroll area
+    // stays white until html itself is painted dark.
     const root = document.documentElement
-    const previousScheme = root.style.colorScheme
     const previousBackground = root.style.backgroundColor
-    root.style.colorScheme = 'dark'
     root.style.backgroundColor = '#0a0a0a'
     root.setAttribute('data-landing', '')
     return () => {
-      root.style.colorScheme = previousScheme
       root.style.backgroundColor = previousBackground
       root.removeAttribute('data-landing')
     }

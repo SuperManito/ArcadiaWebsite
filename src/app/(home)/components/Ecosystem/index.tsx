@@ -10,7 +10,6 @@ export default function EcosystemSection() {
         <div className="flex flex-col items-center gap-0 md:gap-16 lg:flex-row">
           <div className="w-full shrink-0 lg:w-5/12">
             <SectionHeading
-              eyebrow="语言生态"
               title="广泛的文件格式生态"
               subtitle="全面支持主流编程语言与文件类型，内置语法高亮与流行文件图标。无需维护繁杂的本地环境配置，开箱即用，专注于代码本身。"
               className="lg:items-start lg:text-left"

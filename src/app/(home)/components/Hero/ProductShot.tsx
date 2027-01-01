@@ -27,7 +27,7 @@ export default function ProductShot() {
   }
 
   return (
-    <div className="relative w-full pb-24 md:pb-0">
+    <div className="relative mt-12 w-full pb-24 lg:mt-0 lg:pb-0">
       <motion.div
         initial={reduceMotion
           ? { opacity: 0 }

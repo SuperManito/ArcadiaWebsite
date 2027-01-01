@@ -48,7 +48,7 @@ export default function FeatureGrid() {
       <div className="relative container mx-auto px-4 max-w-7xl">
         <SectionHeading
           title="能力全景"
-          subtitle="从脚本编写到定时调度，从守护进程到消息聚合，Arcadia 覆盖代码自动化运维的核心环节"
+          subtitle="Arcadia 完整覆盖代码自动化运维的核心环节"
           className="mb-10 sm:mb-14"
         />
         <div
@@ -85,11 +85,11 @@ function FeatureCard({
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: index * 0.05, ease: REVEAL_EASE }}
       viewport={{ once: true }}
-      className="feature-card relative rounded-xl sm:rounded-2xl bg-white/3 backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-3 sm:p-5 overflow-hidden group/card"
+      className="feature-card relative rounded-[14px] bg-white/4 backdrop-blur-sm border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-3 sm:p-5 overflow-hidden group/card"
     >
       {/* 边框高亮 */}
       <div
-        className="absolute inset-0 z-0 pointer-events-none rounded-xl sm:rounded-2xl"
+        className="absolute inset-0 z-0 pointer-events-none rounded-[14px]"
         style={{
           opacity: 'var(--border-opacity, 0)',
           background: 'radial-gradient(600px circle at var(--x, 0) var(--y, 0), rgba(100,150,255,0.15), transparent 40%)',
@@ -105,15 +105,15 @@ function FeatureCard({
         }}
       />
 
-      <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-blue-500/10 backdrop-blur-md flex items-center justify-center text-blue-400 mb-2 sm:mb-4 group-hover/card:scale-110 transition-transform relative z-10 border border-blue-400/20">
+      <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-blue-500/10 backdrop-blur-md flex items-center justify-center text-blue-400 mb-2 sm:mb-4 group-hover/card:scale-110 transition-transform relative z-10 border border-blue-400/20">
         <div className="scale-75 sm:scale-100 flex items-center justify-center">
           <Icon icon={feature.icon} size={32} />
         </div>
       </div>
-      <div className="text-sm sm:text-lg font-bold text-white mb-1.5 sm:mb-3 relative z-10 drop-shadow-sm">
+      <div className="text-sm sm:text-lg font-medium tracking-tight text-neutral-50 mb-1.5 sm:mb-3 relative z-10">
         {feature.title}
       </div>
-      <div className="text-neutral-400 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed relative z-10 line-clamp-3 sm:line-clamp-none">
+      <div className="text-neutral-400 text-[11px] sm:text-[13px] leading-snug sm:leading-normal tracking-[-0.008em] relative z-10 line-clamp-3 sm:line-clamp-none">
         {feature.description}
       </div>
     </motion.div>

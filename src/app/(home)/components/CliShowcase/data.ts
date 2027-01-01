@@ -13,7 +13,7 @@ export const logoItems: LogoMeta[] = [
     title: 'Node.js',
   },
   {
-    href: 'https://tsx.is',
+    href: 'https://tsx.hirok.io',
     title: 'tsx',
   },
   {
@@ -93,12 +93,12 @@ export interface CliCapabilityItem {
 export const cliCapabilities: CliCapabilityItem[] = [
   {
     key: 'concurrency',
-    title: '并发执行',
+    title: '一键并发执行',
     description: '支持多任务并发执行，批量处理显著提速；各任务日志独立归档，互不干扰。',
   },
   {
     key: 'sandbox',
-    title: '沙箱隔离',
+    title: '沙箱隔离运行',
     tag: '实验性',
     description: '在受限环境中执行代码，严格约束文件与网络访问，稳妥运行来源不明的脚本。',
   },

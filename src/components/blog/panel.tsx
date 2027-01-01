@@ -21,8 +21,7 @@ export function BlogPanel() {
   const [shared, onShare] = useCopyButton(() =>
     navigator.share
       ? navigator.share({ title: document.title, url: location.href })
-      : navigator.clipboard.writeText(location.href),
-  )
+      : navigator.clipboard.writeText(location.href))
 
   return (
     <Collapsible

@@ -2,8 +2,8 @@
 
 import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-export type LogoItem
-  = | {
+export type LogoItem =
+  | {
     node: React.ReactNode
     href?: string
     title?: string

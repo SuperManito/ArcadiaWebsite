@@ -1,3 +1,9 @@
+/* next-themes 会按站点主题把 html 写成内联 color-scheme: light，内联压过 meta，只有 important 压得住；
+   用 SSR 就存在的 scheme-dark 做锚点，不必等水合 */
+html:has(.scheme-dark) {
+  color-scheme: dark !important;
+}
+
 /* iOS Safari 地址栏收展时 fixed 遮罩按大视口算高，预览层底部会溢出可视区，改用动态视口高度 */
 html[data-landing] .yarl__portal {
   bottom: auto;

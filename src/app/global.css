@@ -82,6 +82,7 @@
 
 @theme inline {
   --animate-shiny-text: shiny-text 2s linear infinite;
+  --animate-feature-countdown: feature-countdown 5.2s linear forwards;
 
   /* single-direction sheen: move left->right then jump back */
   @keyframes shiny-text {
@@ -90,6 +91,15 @@
     }
     100% {
       background-position: calc(100% + var(--shiny-width)) 0;
+    }
+  }
+
+  @keyframes feature-countdown {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
     }
   }
 }

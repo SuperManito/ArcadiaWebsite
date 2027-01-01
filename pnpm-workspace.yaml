@@ -1,10 +1,12 @@
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-  - '@fumadocs/*'
-  - 'fumadocs-*'
-  - '@fuma-*'
-  - '@fumari/*'
+  - "@fumadocs/*"
+  - "fumadocs-*"
+  - "@fuma-*"
+  - "@fumari/*"
 
+trustPolicy: "off"
+verifyDepsBeforeRun: false
 shellEmulator: true
 
 allowBuilds:

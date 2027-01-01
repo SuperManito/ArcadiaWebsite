@@ -140,32 +140,32 @@ function CliCapabilityCard({
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, delay, ease: REVEAL_EASE }}
       viewport={{ once: true, margin: '-80px' }}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl transition-colors duration-300 hover:border-blue-400/30"
+      className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-sm transition-colors duration-300 hover:border-blue-400/30"
     >
       <div className="relative px-5 pt-6 sm:px-7 sm:pt-7">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-12 left-1/2 h-40 w-3/4 -translate-x-1/2 rounded-full bg-blue-600/10 blur-3xl transition-colors duration-500 group-hover:bg-blue-600/15"
         />
-        <div className="relative rounded-xl border border-white/10 bg-neutral-950/50 px-3 py-4 sm:px-4">
+        <div className="relative rounded-[14px] border border-white/10 bg-neutral-950/50 px-3 py-4 sm:px-4">
           {visual}
         </div>
       </div>
 
       <div className="px-5 pb-6 pt-5 sm:px-7 sm:pb-7">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-bold text-white sm:text-xl">
+          <h3 className="text-lg font-medium tracking-tight text-neutral-50 sm:text-xl">
             {title}
           </h3>
           {tag
             ? (
-                <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] text-neutral-400">
+                <span className="rounded-md border border-white/15 px-2 py-0.5 text-[10px] text-neutral-400">
                   {tag}
                 </span>
               )
             : null}
         </div>
-        <p className="mt-2.5 text-sm leading-relaxed text-neutral-400">
+        <p className="mt-1.25 text-sm leading-normal tracking-[-0.008em] text-neutral-400">
           {description}
         </p>
       </div>

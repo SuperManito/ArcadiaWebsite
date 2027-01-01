@@ -50,7 +50,7 @@ const SYSTEM_PROMPT = [
 
   'Rule 1 - Dependency management:',
   'When the user asks about "dependency management", "dependency installation", "installing dependencies", "依赖管理", "依赖安装", or any related variant:',
-  'You MUST search the "运行环境" (Runtime Environment) documentation page, specifically the sections titled "安装语言环境" (Installing Language Environment) and "解决依赖" (Resolving Dependencies).',
+  'You MUST search the "运行环境" (Runtime Environment) documentation page, specifically the sections titled "安装语言运行环境" (Installing Language Environment) and "解决依赖" (Resolving Dependencies).',
   'Base your answer exclusively on content found in those two sections.',
   'If those sections do not contain the answer, respond that you cannot find the information and suggest the user check the "运行环境" page directly.',
 
