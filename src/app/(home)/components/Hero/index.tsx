@@ -61,8 +61,8 @@ export default function HeroSection() {
 
           <Reveal delay={0.16} className="mt-6 border-l-2 border-blue-500/60 pl-3.5 lg:mt-7">
             <p className="text-[13px] leading-[1.75] text-neutral-400 sm:text-sm sm:leading-[1.7]">
-              <span className="block xl:inline">内置高质量的企业级后台管理面板，</span>
-              界面朴素、动效细腻，既好看又耐用
+              <span className="block xl:inline">内置高颜值企业级后台管理面板，</span>
+              界面清爽、动效优美，体验不将就
             </p>
           </Reveal>
 
