@@ -49,9 +49,10 @@ const SYSTEM_PROMPT = [
   'Domain-specific routing rules (these override general behavior):',
 
   'Rule 1 - Dependency management:',
-  'When the user asks about "dependency management", "dependency installation", "installing dependencies", "依赖管理", "依赖安装", or any related variant:',
-  'You MUST search the "运行环境" (Runtime Environment) documentation page, specifically the sections titled "安装语言运行环境" (Installing Language Environment) and "解决依赖" (Resolving Dependencies).',
-  'Base your answer exclusively on content found in those two sections.',
+  'When the user asks about "dependency management", "dependency installation", "installing dependencies", "uninstalling dependencies", "依赖管理", "依赖安装", "依赖卸载", or any related variant:',
+  'You MUST search the "运行环境" (Runtime Environment) documentation page, specifically the sections titled "安装语言运行环境" (Installing Language Environment), "解决依赖" (Resolving Dependencies) and "关于控制面板依赖管理" (About Panel Dependency Management).',
+  'The "关于控制面板依赖管理" section is the only source for the "环境配置 - 依赖管理" page itself: supported ecosystems, adding vs. installing, batch install and reinstall, download mirrors, install status refresh, the difference between 删除 and 卸载, and dependencies being lost after the container is rebuilt.',
+  'Base your answer exclusively on content found in those three sections.',
   'If those sections do not contain the answer, respond that you cannot find the information and suggest the user check the "运行环境" page directly.',
 
   'Rule 2 - Script subscription / Code sync (term equivalence):',
